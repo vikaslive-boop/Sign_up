@@ -3,176 +3,359 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#5E0B19"/>
 <title>Sign Ups & Sign Ins Dashboard</title>
+<link rel="icon" type="image/png" href="3.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6f8; color: #1a1a2e; min-height: 100vh; }
+  /* ═══════════════════════════════════════════════════════════════
+     DESIGN TOKENS — Cosmic Latte · Mocha Cream · Deep Burgundy
+     ═══════════════════════════════════════════════════════════════ */
+  :root{
+    --latte:#FFF8E7;          /* Cosmic Latte */
+    --latte-2:#F8EDD8;
+    --latte-3:#EFE2C9;
+    --mocha:#C8A27C;          /* Mocha Cream */
+    --mocha-2:#A47864;
+    --mocha-3:#7A5646;
+    --burgundy:#6D0F1F;       /* Deep Burgundy */
+    --burgundy-2:#8E1F31;
+    --burgundy-3:#4A0814;
+    --espresso:#2A1815;
+    --ink:#3B2621;
+    --muted:#8A7266;
+    --line:rgba(122,86,70,0.16);
+    --line-2:rgba(122,86,70,0.28);
+    --card:#FFFCF5;
+    --shadow-sm:0 1px 2px rgba(74,8,20,0.05),0 2px 8px rgba(74,8,20,0.04);
+    --shadow-md:0 4px 14px rgba(74,8,20,0.07),0 12px 36px rgba(74,8,20,0.06);
+    --shadow-lg:0 24px 70px rgba(74,8,20,0.20);
+    --radius:16px;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --font-ui:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --font-display:'Fraunces',Georgia,'Times New Roman',serif;
+  }
 
-  #loginPage { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#eff6ff 0%,#f0fdf4 100%); }
-  .login-card { background:#fff; border-radius:20px; padding:48px 40px; width:100%; max-width:420px; box-shadow:0 8px 40px rgba(0,0,0,0.10); text-align:center; }
-  .login-logo { font-size:22px; font-weight:700; color:#1a1a2e; margin-bottom:8px; }
-  .login-logo span { color:#2563eb; }
-  .login-sub { font-size:14px; color:#64748b; margin-bottom:36px; }
-  .btn-google { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; padding:14px 20px; border-radius:12px; border:2px solid #e2e8f0; background:#fff; cursor:pointer; font-size:15px; font-weight:600; color:#1a1a2e; transition:all 0.2s; }
-  .btn-google:hover { border-color:#2563eb; background:#eff6ff; transform:translateY(-1px); box-shadow:0 4px 16px rgba(37,99,235,0.15); }
-  .btn-google img { width:22px; height:22px; }
-  .login-note { font-size:12px; color:#94a3b8; margin-top:20px; }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  html { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+  body { font-family:var(--font-ui); background:var(--latte); color:var(--ink); min-height:100vh; }
+  ::selection { background:var(--burgundy); color:var(--latte); }
+  button, input, select { font-family:inherit; }
+  :focus-visible { outline:2px solid var(--burgundy-2); outline-offset:2px; }
 
-  #pendingPage { min-height:100vh; display:none; align-items:center; justify-content:center; background:linear-gradient(135deg,#eff6ff 0%,#f0fdf4 100%); }
-  .pending-card { background:#fff; border-radius:20px; padding:48px 40px; width:100%; max-width:420px; box-shadow:0 8px 40px rgba(0,0,0,0.10); text-align:center; }
-  .pending-icon { font-size:48px; margin-bottom:16px; }
-  .pending-title { font-size:20px; font-weight:700; color:#1a1a2e; margin-bottom:10px; }
-  .pending-sub { font-size:14px; color:#64748b; line-height:1.6; margin-bottom:24px; }
-  .btn-signout { padding:10px 24px; border-radius:10px; border:1px solid #e2e8f0; background:#fff; color:#64748b; font-size:13px; cursor:pointer; transition:all 0.2s; }
-  .btn-signout:hover { border-color:#ef4444; color:#ef4444; background:#fef2f2; }
+  /* ── BRAND MARKS (logo PNGs used as masks so they take any palette colour) ── */
+  /* Original logo files (1.png = full logo, 3.png = shield), shown in their own colours.
+     The PNGs carry transparent padding, so object-fit crops to the artwork. */
+  .brand-full, .brand-shield { display:block; height:auto; object-fit:cover; object-position:center; user-select:none; -webkit-user-drag:none; }
+  .brand-full   { aspect-ratio:968/392; }
+  .brand-shield { aspect-ratio:351/392; }
+  @keyframes shine { 0%,55%{background-position:100% 0} 85%,100%{background-position:0% 0} }
 
-  #dashboardPage { display:none; }
+  /* ═══════════════════ LOGIN / PENDING ═══════════════════ */
+  .auth-page { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; position:relative; overflow:hidden; background:var(--latte); isolation:isolate; }
+  .auth-bg { position:absolute; inset:0; z-index:-1; overflow:hidden; }
+  .orb { position:absolute; border-radius:50%; filter:blur(70px); opacity:.55; will-change:transform; }
+  .orb.o1 { width:520px; height:520px; background:radial-gradient(circle,var(--mocha) 0%,transparent 70%); top:-160px; left:-120px; animation:drift1 18s ease-in-out infinite; }
+  .orb.o2 { width:620px; height:620px; background:radial-gradient(circle,rgba(109,15,31,.55) 0%,transparent 70%); bottom:-260px; right:-180px; animation:drift2 22s ease-in-out infinite; }
+  .orb.o3 { width:360px; height:360px; background:radial-gradient(circle,rgba(164,120,100,.6) 0%,transparent 70%); top:45%; left:55%; animation:drift3 16s ease-in-out infinite; }
+  @keyframes drift1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(90px,70px) scale(1.12)} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-110px,-60px) scale(1.08)} }
+  @keyframes drift3 { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-30%,-70%) scale(.9)} }
+  .grain { position:absolute; inset:0; opacity:.35; mix-blend-mode:multiply; pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .27  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .dotgrid { position:absolute; inset:0; opacity:.5; pointer-events:none;
+    background-image:radial-gradient(rgba(122,86,70,.22) 1px,transparent 1px); background-size:26px 26px;
+    -webkit-mask-image:radial-gradient(ellipse at center,#000 10%,transparent 70%); mask-image:radial-gradient(ellipse at center,#000 10%,transparent 70%); }
 
-  header { background:#fff; border-bottom:1px solid #e8eaed; padding:16px 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; position:sticky; top:0; z-index:100; }
-  .logo { font-size:17px; font-weight:600; color:#1a1a2e; letter-spacing:-0.3px; }
-  .logo span { color:#2563eb; }
+  .auth-shell { width:100%; max-width:820px; display:grid; grid-template-columns:1fr 1fr; border-radius:28px; overflow:hidden;
+    background:rgba(255,252,245,.72); backdrop-filter:blur(18px) saturate(1.2); -webkit-backdrop-filter:blur(18px) saturate(1.2);
+    border:1px solid rgba(255,255,255,.7); box-shadow:var(--shadow-lg),inset 0 1px 0 rgba(255,255,255,.8);
+    animation:riseIn .9s var(--ease) both; }
+  @keyframes riseIn { from{opacity:0;transform:translateY(28px) scale(.985);filter:blur(6px)} to{opacity:1;transform:none;filter:none} }
+
+  .auth-hero { position:relative; padding:52px 48px; color:var(--latte); overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:440px;
+    background:radial-gradient(120% 90% at 0% 0%,#FFFDF6 0%,transparent 60%),radial-gradient(90% 80% at 100% 100%,rgba(200,162,124,.35) 0%,transparent 60%),linear-gradient(155deg,#FFF8E7 0%,#F3E4C9 100%);
+    border-right:1px solid var(--line); }
+  .auth-hero::before { content:''; position:absolute; left:0; right:0; bottom:0; height:5px; background:linear-gradient(90deg,var(--burgundy),var(--mocha),var(--burgundy)); background-size:200% 100%; animation:slideBar 6s linear infinite; }
+  @keyframes slideBar { to{background-position:200% 0} }
+  .auth-hero::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:radial-gradient(rgba(122,86,70,.18) 1px,transparent 1px); background-size:22px 22px;
+    -webkit-mask-image:linear-gradient(160deg,#000,transparent 70%); mask-image:linear-gradient(160deg,#000,transparent 70%); }
+  .hero-rings { position:absolute; left:50%; top:50%; width:460px; height:460px; transform:translate(-50%,-50%); pointer-events:none; }
+  .hero-rings span { position:absolute; inset:0; border-radius:50%; border:1px solid rgba(200,162,124,.25); animation:ringPulse 6s var(--ease) infinite; }
+  .hero-rings span:nth-child(2){ inset:60px; animation-delay:1.2s; }
+  .hero-rings span:nth-child(3){ inset:120px; animation-delay:2.4s; border-style:dashed; animation:spin 40s linear infinite; }
+  @keyframes ringPulse { 0%,100%{opacity:.35;transform:scale(1)} 50%{opacity:.9;transform:scale(1.04)} }
+  .hero-logo { width:min(290px,100%); animation:fadeUp .9s .25s var(--ease) both, floatY 6s 1.2s ease-in-out infinite; position:relative; z-index:1; filter:drop-shadow(0 10px 24px rgba(34,143,230,.18)); }
+  @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .hero-copy { position:relative; z-index:1; }
+  .hero-eyebrow { font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--mocha); font-weight:600; margin-bottom:14px; animation:fadeUp .8s .4s var(--ease) both; }
+  .hero-title { font-family:var(--font-display); font-weight:600; font-size:40px; line-height:1.08; letter-spacing:-.02em; margin-bottom:16px; animation:fadeUp .8s .5s var(--ease) both; }
+  .hero-title em { font-style:italic; color:var(--mocha); font-weight:500; }
+  .hero-sub { font-size:14px; line-height:1.65; color:rgba(255,248,231,.72); max-width:340px; animation:fadeUp .8s .6s var(--ease) both; }
+  .hero-stats { display:flex; gap:28px; margin-top:28px; animation:fadeUp .8s .7s var(--ease) both; }
+  .hero-stats div { font-size:11px; color:rgba(255,248,231,.6); letter-spacing:.04em; }
+  .hero-stats b { display:block; font-family:var(--font-display); font-size:20px; color:var(--latte); font-weight:600; margin-bottom:2px; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+
+  .auth-panel { padding:56px 48px; display:flex; flex-direction:column; justify-content:center; }
+  .auth-panel > * { animation:fadeUp .8s var(--ease) both; }
+  .auth-panel > *:nth-child(1){animation-delay:.35s} .auth-panel > *:nth-child(2){animation-delay:.45s}
+  .auth-panel > *:nth-child(3){animation-delay:.55s} .auth-panel > *:nth-child(4){animation-delay:.65s} .auth-panel > *:nth-child(5){animation-delay:.75s}
+    .auth-title { font-family:var(--font-display); font-size:32px; font-weight:600; color:var(--espresso); letter-spacing:-.02em; margin-bottom:8px; }
+  .auth-sub { font-family:var(--font-display); font-size:24px; font-weight:600; color:var(--espresso); letter-spacing:-.01em; margin-bottom:28px; line-height:1.3; }
+  .auth-sub b { color:var(--burgundy); font-weight:600; }
+
+  .btn-google { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:12px; width:100%; padding:15px 20px; border-radius:14px;
+    border:1px solid var(--line-2); background:#fff; cursor:pointer; font-size:15px; font-weight:600; color:var(--espresso);
+    box-shadow:var(--shadow-sm); transition:transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s, color .35s; isolation:isolate; }
+  .btn-google::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(135deg,var(--burgundy),var(--burgundy-3)); transform:translateY(101%); transition:transform .5s var(--ease); }
+  .btn-google:hover { transform:translateY(-2px); box-shadow:0 14px 30px rgba(109,15,31,.25); border-color:var(--burgundy); color:var(--latte); }
+  .btn-google:hover::before { transform:none; }
+  .btn-google:active { transform:translateY(0) scale(.99); }
+  .btn-google .g-ico { width:30px; height:30px; border-radius:50%; background:#fff; display:grid; place-items:center; flex-shrink:0; transition:transform .5s var(--ease); }
+  .btn-google:hover .g-ico { transform:rotate(-360deg); }
+  .btn-google img { width:18px; height:18px; }
+  .btn-google .arrow { transition:transform .35s var(--ease); opacity:.6; }
+  .btn-google:hover .arrow { transform:translateX(4px); opacity:1; }
+  .btn-google[aria-busy="true"] { pointer-events:none; color:var(--muted); }
+  .btn-google[aria-busy="true"] .g-ico { animation:spin .9s linear infinite; }
+  .auth-divider { display:flex; align-items:center; gap:12px; margin:26px 0 18px; font-size:11px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; }
+  .auth-divider::before, .auth-divider::after { content:''; flex:1; height:1px; background:var(--line); }
+  .login-note { font-size:12px; color:var(--muted); margin-top:18px; text-align:center; }
+  .login-note svg { flex-shrink:0; margin-top:1px; color:var(--burgundy-2); }
+
+  /* pending */
+  .pending-card { width:100%; max-width:460px; text-align:center; padding:52px 44px; border-radius:28px;
+    background:rgba(255,252,245,.8); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.7); box-shadow:var(--shadow-lg); animation:riseIn .9s var(--ease) both; }
+  .pending-icon { width:84px; height:84px; margin:0 auto 22px; position:relative; display:grid; place-items:center; }
+  .pending-icon::before { content:''; position:absolute; inset:0; border-radius:50%; border:2px solid var(--latte-3); border-top-color:var(--burgundy); animation:spin 1.6s linear infinite; }
+  .pending-icon .brand-shield { width:40px; }
+  .pending-title { font-family:var(--font-display); font-size:26px; font-weight:600; color:var(--espresso); margin-bottom:10px; }
+  .pending-sub { font-size:14px; color:var(--muted); line-height:1.65; margin-bottom:28px; }
+  .btn-signout { padding:11px 26px; border-radius:12px; border:1px solid var(--line-2); background:#fff; color:var(--ink); font-size:13px; font-weight:600; cursor:pointer; transition:all .3s var(--ease); }
+  .btn-signout:hover { border-color:var(--burgundy); color:var(--latte); background:var(--burgundy); transform:translateY(-1px); }
+
+  /* ═══════════════════ DASHBOARD ═══════════════════ */
+  #dashboardPage { display:none; min-height:100vh;
+    background:radial-gradient(900px 500px at 100% -10%,rgba(200,162,124,.22),transparent 60%),radial-gradient(700px 420px at -10% 10%,rgba(109,15,31,.06),transparent 60%),var(--latte); }
+
+  header { position:sticky; top:0; z-index:100; padding:14px 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    background:rgba(255,248,231,.78); backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4);
+    border-bottom:1px solid var(--line); animation:slideDown .7s var(--ease) both; }
+  @keyframes slideDown { from{opacity:0;transform:translateY(-100%)} to{opacity:1;transform:none} }
+  .logo { display:flex; align-items:center; gap:12px; }
+  .logo .brand-shield { width:30px; }
+  .logo-text { font-family:var(--font-display); font-size:20px; font-weight:600; color:var(--espresso); letter-spacing:-.02em; line-height:1; }
+  .logo-text span { color:var(--burgundy); font-style:italic; }
+  .logo-sep { width:1px; height:26px; background:var(--line-2); }
+  .logo .brand-full { width:84px; }
   .header-right { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-  .live-badge { font-size:11px; font-weight:500; background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; padding:4px 10px; border-radius:20px; display:flex; align-items:center; gap:5px; }
-  .live-dot { width:6px; height:6px; background:#10b981; border-radius:50%; animation:pulse 1.5s infinite; }
+  .live-badge { font-size:11px; font-weight:600; background:rgba(109,15,31,.06); color:var(--burgundy); border:1px solid rgba(109,15,31,.18); padding:5px 11px; border-radius:20px; display:flex; align-items:center; gap:7px; }
+  .live-dot { width:7px; height:7px; background:var(--burgundy); border-radius:50%; position:relative; }
+  .live-dot::after { content:''; position:absolute; inset:0; border-radius:50%; background:var(--burgundy); animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
+  @keyframes ping { 75%,100%{transform:scale(2.6);opacity:0} }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-  .last-updated { font-size:12px; color:#94a3b8; }
-  .user-info { display:flex; align-items:center; gap:8px; font-size:13px; color:#64748b; }
-  .user-avatar { width:28px; height:28px; border-radius:50%; background:#eff6ff; border:2px solid #bfdbfe; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:#2563eb; overflow:hidden; }
+  .last-updated { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .user-info { display:flex; align-items:center; gap:9px; font-size:13px; color:var(--ink); padding:4px 12px 4px 4px; border-radius:30px; background:var(--card); border:1px solid var(--line); }
+  .user-avatar { width:28px; height:28px; border-radius:50%; background:var(--burgundy); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--latte); overflow:hidden; box-shadow:0 0 0 2px var(--latte),0 0 0 3px var(--mocha); }
   .user-avatar img { width:100%; height:100%; object-fit:cover; }
-  .btn-logout { font-size:12px; padding:5px 12px; border-radius:8px; border:1px solid #e2e8f0; background:#fff; color:#64748b; cursor:pointer; transition:all 0.2s; }
-  .btn-logout:hover { border-color:#ef4444; color:#ef4444; }
+  .btn-logout { font-size:12px; font-weight:600; padding:7px 14px; border-radius:10px; border:1px solid var(--line-2); background:transparent; color:var(--ink); cursor:pointer; transition:all .25s var(--ease); }
+  .btn-logout:hover { border-color:var(--burgundy); background:var(--burgundy); color:var(--latte); }
 
-  .main { padding:24px 32px; max-width:1400px; margin:0 auto; }
+  .main { padding:28px 32px 56px; max-width:1400px; margin:0 auto; }
 
-  .filter-bar { background:#fff; border:1px solid #e8eaed; border-radius:12px; padding:16px 20px; margin-bottom:12px; display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; }
-  .filter-group { display:flex; flex-direction:column; gap:5px; }
-  .filter-group label { font-size:11px; font-weight:600; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; }
-  .filter-group select, .filter-group input[type="date"] { font-size:13px; padding:7px 12px; border-radius:8px; border:1px solid #e2e8f0; background:#fff; color:#1a1a2e; cursor:pointer; outline:none; transition:border-color 0.2s; height:36px; }
-  .filter-group select:hover, .filter-group select:focus, .filter-group input[type="date"]:hover, .filter-group input[type="date"]:focus { border-color:#2563eb; }
+  .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px; animation:fadeUp .7s .1s var(--ease) both; }
+  .page-eyebrow { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--mocha-2); font-weight:700; margin-bottom:6px; }
+  .page-title { font-family:var(--font-display); font-size:34px; font-weight:600; letter-spacing:-.025em; color:var(--espresso); line-height:1.05; }
+  .page-title em { color:var(--burgundy); font-weight:500; }
+
+  .filter-bar { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 20px; margin-bottom:12px; display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; box-shadow:var(--shadow-sm); animation:fadeUp .7s .18s var(--ease) both; }
+  .filter-group { display:flex; flex-direction:column; gap:6px; }
+  .filter-group label { font-size:10.5px; font-weight:700; color:var(--mocha-2); text-transform:uppercase; letter-spacing:.12em; }
+  .filter-group select, .filter-group input[type="date"] { font-size:13px; padding:7px 12px; border-radius:10px; border:1px solid var(--line-2); background:var(--latte); color:var(--espresso); cursor:pointer; outline:none; transition:border-color .2s, box-shadow .2s, background .2s; height:38px; font-weight:500; }
+  .filter-group select { appearance:none; -webkit-appearance:none; padding-right:34px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236D0F1F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+    background-repeat:no-repeat; background-position:right 12px center; }
+  .filter-group select:hover, .filter-group input[type="date"]:hover { border-color:var(--mocha); background-color:#fff; }
+  .filter-group select:focus, .filter-group input[type="date"]:focus { border-color:var(--burgundy); box-shadow:0 0 0 4px rgba(109,15,31,.10); background-color:#fff; }
   .date-range { display:flex; align-items:center; gap:8px; }
-  .date-range span { font-size:12px; color:#94a3b8; }
-  .filter-divider { width:1px; height:36px; background:#e2e8f0; align-self:flex-end; }
-  .btn-clear { height:36px; padding:0 16px; border-radius:8px; border:1px solid #e2e8f0; background:#fff; color:#64748b; font-size:13px; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:6px; align-self:flex-end; }
-  .btn-clear:hover { border-color:#ef4444; color:#ef4444; background:#fef2f2; }
+  .date-range span { font-size:12px; color:var(--muted); }
+  .filter-divider { width:1px; height:38px; background:var(--line); align-self:flex-end; }
+  .btn-clear { height:38px; padding:0 16px; border-radius:10px; border:1px solid var(--line-2); background:transparent; color:var(--ink); font-size:13px; font-weight:600; cursor:pointer; transition:all .25s var(--ease); display:flex; align-items:center; gap:6px; align-self:flex-end; margin-left:auto; }
+  .btn-clear:hover { border-color:var(--burgundy); color:var(--latte); background:var(--burgundy); }
 
-  .active-filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; min-height:4px; }
-  .filter-tag { font-size:12px; padding:4px 10px; background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; border-radius:20px; display:flex; align-items:center; gap:6px; }
-  .filter-tag button { background:none; border:none; cursor:pointer; color:#93c5fd; font-size:15px; line-height:1; padding:0; }
-  .filter-tag button:hover { color:#2563eb; }
+  .active-filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; min-height:4px; }
+  .filter-tag { font-size:12px; font-weight:600; padding:5px 8px 5px 12px; background:var(--burgundy); color:var(--latte); border-radius:20px; display:flex; align-items:center; gap:6px; animation:popIn .35s var(--ease) both; }
+  .filter-tag button { background:rgba(255,248,231,.18); border:none; cursor:pointer; color:var(--latte); font-size:13px; line-height:1; width:18px; height:18px; border-radius:50%; display:grid; place-items:center; transition:background .2s; }
+  .filter-tag button:hover { background:rgba(255,248,231,.4); }
+  @keyframes popIn { from{opacity:0;transform:scale(.8)} to{opacity:1;transform:none} }
 
-  .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:24px; }
-  .metric-card { background:#fff; border-radius:12px; padding:18px 20px; border:1px solid #e8eaed; }
-  .metric-card .m-label { font-size:11px; color:#94a3b8; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
-  .metric-card .m-value { font-size:28px; font-weight:700; color:#1a1a2e; line-height:1; margin-bottom:4px; }
-  .metric-card .m-sub { font-size:12px; color:#64748b; }
-  .metric-card.blue  { border-top:3px solid #5e8cee; }
-  .metric-card.green { border-top:3px solid #10b981; }
-  .metric-card.amber { border-top:3px solid #f59e0b; }
-  .metric-card.slate { border-top:3px solid #64748b; }
+  /* entrance choreography: only on first paint (.intro), quiet cross-fade on refresh */
+  .intro .reveal { animation:fadeUp .75s var(--ease) both; animation-delay:calc(var(--i,0) * 70ms + 120ms); }
+  .refresh .reveal { animation:softFade .4s ease both; }
+  @keyframes softFade { from{opacity:.55} to{opacity:1} }
 
-  .charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
-  .chart-card { background:#fff; border-radius:12px; padding:22px; border:1px solid #e8eaed; }
+  .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:22px; }
+  .metric-card { position:relative; overflow:hidden; background:var(--card); border-radius:var(--radius); padding:20px 22px; border:1px solid var(--line); box-shadow:var(--shadow-sm); transition:transform .4s var(--ease), box-shadow .4s var(--ease), opacity .4s; }
+  .metric-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); }
+  .metric-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--accent); }
+  .metric-card::after { content:''; position:absolute; right:-40px; top:-40px; width:130px; height:130px; border-radius:50%; background:radial-gradient(circle,var(--accent-soft),transparent 70%); transition:transform .6s var(--ease); }
+  .metric-card:hover::after { transform:scale(1.35); }
+  .metric-card .m-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .metric-card .m-label { font-size:11px; color:var(--mocha-2); font-weight:700; text-transform:uppercase; letter-spacing:.12em; }
+  .metric-card .m-ico { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent); position:relative; z-index:1; }
+  .metric-card .m-value { font-family:var(--font-display); font-size:36px; font-weight:600; color:var(--espresso); line-height:1; margin-bottom:8px; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .metric-card .m-sub { font-size:12px; color:var(--muted); font-weight:500; }
+  .metric-card.blue  { --accent:var(--burgundy); --accent-soft:rgba(109,15,31,.09); }
+  .metric-card.green { --accent:var(--mocha-2);  --accent-soft:rgba(200,162,124,.22); }
+  .metric-card.amber { --accent:var(--burgundy-2); --accent-soft:rgba(142,31,49,.08); }
+  .metric-card.slate { --accent:var(--mocha-3); --accent-soft:rgba(122,86,70,.12); }
+  .metric-card.dim { opacity:.32; filter:saturate(.4); }
+
+  .charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:16px; }
+  .chart-card { background:var(--card); border-radius:20px; padding:24px; border:1px solid var(--line); box-shadow:var(--shadow-sm); transition:box-shadow .4s var(--ease); }
+  .chart-card:hover { box-shadow:var(--shadow-md); }
   .chart-card.full { grid-column:1/-1; }
-  .chart-header { margin-bottom:16px; }
-  .chart-title { font-size:14px; font-weight:600; color:#1a1a2e; margin-bottom:3px; }
-  .chart-sub { font-size:12px; color:#94a3b8; }
-  .legend { display:flex; gap:16px; margin-bottom:12px; flex-wrap:wrap; }
-  .legend-item { display:flex; align-items:center; gap:6px; font-size:12px; color:#64748b; }
-  .legend-sq { width:10px; height:10px; border-radius:3px; }
+  .chart-header { margin-bottom:16px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  .chart-title { font-family:var(--font-display); font-size:19px; font-weight:600; color:var(--espresso); margin-bottom:4px; letter-spacing:-.01em; }
+  .chart-sub { font-size:12px; color:var(--muted); }
+  .legend { display:flex; gap:18px; margin-bottom:12px; flex-wrap:wrap; }
+  .legend-item { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ink); font-weight:600; }
+  .legend-sq { width:10px; height:10px; border-radius:50%; box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 0 4px var(--line); }
 
-  /* MAP TABS */
-  .map-tabs { display:flex; gap:8px; margin-bottom:18px; }
-  .map-tab { padding:8px 22px; border-radius:9px; border:2px solid #e2e8f0; background:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.18s; color:#64748b; }
-  .map-tab:hover { border-color:#cbd5e1; }
-  .map-tab.active-india { border-color:#2563eb; background:#eff6ff; color:#2563eb; }
-  .map-tab.active-fmge  { border-color:#dc2626; background:#fef2f2; color:#dc2626; }
+  /* MAP TABS — segmented control with sliding thumb */
+  .map-tabs { position:relative; display:inline-flex; padding:4px; gap:0; margin-bottom:18px; background:var(--latte-2); border:1px solid var(--line); border-radius:12px; }
+  .map-tabs::before { content:''; position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px); border-radius:9px; background:var(--burgundy); box-shadow:0 4px 12px rgba(109,15,31,.3); transition:transform .45s var(--ease); }
+  .map-tabs.on-fmge::before { transform:translateX(100%); }
+  .map-tab { position:relative; z-index:1; min-width:120px; padding:8px 22px; border-radius:9px; border:none; background:transparent; font-size:13px; font-weight:700; cursor:pointer; transition:color .3s; color:var(--mocha-3); }
+  .map-tab.active-india, .map-tab.active-fmge { color:var(--latte); }
 
-  /* MAP LAYOUT — India: side panel | World: full width + list below */
-  .map-container { display:grid; grid-template-columns:1fr 280px; gap:16px; align-items:start; }
+  .map-container { display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start; }
   .map-container-world { display:block; }
-  /* MAP SIZES */
-  #indiaMapSvg { width:100%; height:620px; }
-  #indiaMapSvg path { stroke:#fff; stroke-width:0.8; cursor:pointer; transition:opacity 0.15s,stroke-width 0.15s; }
-  #indiaMapSvg path:hover { stroke-width:2; stroke:#1a1a2e; opacity:0.85; }
+  #mapSvgArea { animation:softFade .5s ease both; }
+  #indiaMapSvg { width:100%; height:640px; overflow:visible; }
+  #indiaMapSvg path { stroke:var(--latte); stroke-width:0.7; stroke-linejoin:round; cursor:pointer; transition:fill .5s var(--ease), filter .25s, opacity .25s; transform-box:fill-box; transform-origin:center; }
+  #indiaMapSvg.animate path { animation:stateIn .7s var(--ease) both; animation-delay:calc(var(--i) * 22ms); }
+  @keyframes stateIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:none} }
+  #indiaMapSvg path:hover, #indiaMapSvg path.hl { stroke:var(--espresso); stroke-width:1.4; filter:drop-shadow(0 3px 6px rgba(74,8,20,.35)); }
+  #indiaMapSvg .lbl { pointer-events:none; animation:softFade .6s .5s ease both; }
+  #indiaMapSvg .india-outline { fill:none; stroke:var(--mocha-3); stroke-width:1.1; pointer-events:none; opacity:.55; }
   .world-map-svg { width:100%; height:580px; display:block; }
   .world-map-svg path { cursor:pointer; transition:opacity 0.15s; }
   .world-map-svg path:hover { opacity:0.72; }
-  /* World legend below map */
   .world-legend-below { margin-top:16px; }
-  .world-legend-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px; }
-  .world-legend-scale-wrap { display:flex; align-items:center; gap:10px; flex:1; max-width:400px; }
-  .world-legend-scale-bar { flex:1; height:10px; border-radius:5px; background:linear-gradient(to right,#fecaca,#991b1b); }
-  .world-legend-scale-labels { display:flex; justify-content:space-between; font-size:11px; color:#64748b; min-width:120px; }
-  .world-country-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:2px; }
 
-  .map-tooltip { position:fixed; background:rgba(15,23,42,0.95); color:#fff; padding:10px 14px; border-radius:10px; font-size:13px; pointer-events:none; z-index:9999; display:none; box-shadow:0 8px 24px rgba(0,0,0,0.3); backdrop-filter:blur(4px); min-width:160px; }
-  .map-tooltip .tt-state { font-weight:700; font-size:14px; margin-bottom:4px; }
-  .map-tooltip .tt-count { color:#93c5fd; font-size:13px; }
-  .map-tooltip.fmge-tip .tt-count { color:#fca5a5; }
+  .map-tooltip { position:fixed; background:rgba(42,24,21,.94); color:var(--latte); padding:11px 15px; border-radius:12px; font-size:13px; pointer-events:none; z-index:9999; display:none; box-shadow:0 12px 32px rgba(42,24,21,.35); backdrop-filter:blur(6px); min-width:160px; border:1px solid rgba(200,162,124,.25); }
+  .map-tooltip .tt-state { font-family:var(--font-display); font-weight:600; font-size:15px; margin-bottom:3px; }
+  .map-tooltip .tt-count { color:var(--mocha); font-size:12.5px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .map-tooltip.fmge-tip .tt-count { color:#E9B9A0; }
 
   .map-legend-panel { padding:4px 0; }
-  .map-legend-title { font-size:12px; font-weight:700; color:#1a1a2e; margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; }
-  .map-color-scale { width:100%; height:14px; border-radius:7px; margin-bottom:6px; }
-  .map-scale-labels { display:flex; justify-content:space-between; font-size:11px; color:#64748b; margin-bottom:20px; }
-  .state-list { max-height:480px; overflow-y:auto; }
-  .state-list::-webkit-scrollbar { width:4px; }
-  .state-list::-webkit-scrollbar-track { background:#f1f5f9; border-radius:4px; }
-  .state-list::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:4px; }
-  .state-row { display:flex; align-items:center; justify-content:space-between; padding:6px 8px; border-radius:6px; margin-bottom:2px; transition:background 0.15s; font-size:12px; }
-  .state-row:hover { background:#f1f5f9; }
-  .state-row-left { display:flex; align-items:center; gap:8px; }
+  .map-legend-title { font-size:11px; font-weight:700; color:var(--mocha-2); margin-bottom:12px; text-transform:uppercase; letter-spacing:.14em; }
+  .map-color-scale { width:100%; height:10px; border-radius:6px; margin-bottom:6px; }
+  .map-scale-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:18px; font-variant-numeric:tabular-nums; }
+  .state-list { max-height:520px; overflow-y:auto; padding-right:4px; }
+  .state-list::-webkit-scrollbar { width:5px; }
+  .state-list::-webkit-scrollbar-track { background:transparent; }
+  .state-list::-webkit-scrollbar-thumb { background:var(--latte-3); border-radius:4px; }
+  .state-row { position:relative; display:flex; align-items:center; justify-content:space-between; padding:7px 10px; border-radius:9px; margin-bottom:2px; transition:background .2s; font-size:12.5px; cursor:default; overflow:hidden; animation:fadeUp .5s var(--ease) both; animation-delay:calc(var(--i) * 25ms); }
+  .state-row .bar { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,rgba(200,162,124,.22),rgba(200,162,124,.04)); border-radius:9px; transform-origin:left; animation:barGrow .9s var(--ease) both; animation-delay:calc(var(--i) * 25ms + 200ms); }
+  @keyframes barGrow { from{transform:scaleX(0)} to{transform:scaleX(1)} }
+  .state-row:hover { background:var(--latte-2); }
+  .state-row > * { position:relative; }
+  .state-row-left { display:flex; align-items:center; gap:9px; }
   .state-dot { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
-  .state-name { color:#374151; font-weight:500; }
-  .state-count { color:#64748b; font-weight:600; font-size:12px; }
-  .state-rank { font-size:10px; color:#94a3b8; width:18px; text-align:right; }
-  .map-no-data { font-size:12px; color:#94a3b8; font-style:italic; padding:12px; }
-  .map-loading { text-align:center; padding:60px 20px; color:#94a3b8; }
-  .map-spinner { width:24px; height:24px; border:3px solid #e2e8f0; border-top-color:#2563eb; border-radius:50%; animation:spin 0.7s linear infinite; margin:0 auto 12px; }
-  .map-spinner.red { border-color:#fecaca; border-top-color:#dc2626; }
+  .state-name { color:var(--ink); font-weight:600; }
+  .state-count { color:var(--burgundy); font-weight:700; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  .state-rank { font-size:10px; color:var(--muted); width:18px; text-align:right; font-weight:600; }
+  .map-no-data { font-size:12px; color:var(--muted); font-style:italic; padding:12px; }
+  .map-note { font-size:10.5px; color:var(--muted); margin-top:10px; text-align:center; letter-spacing:.02em; }
+  .map-loading { text-align:center; padding:60px 20px; color:var(--muted); }
+  .map-spinner { width:26px; height:26px; border:3px solid var(--latte-3); border-top-color:var(--burgundy); border-radius:50%; animation:spin 0.7s linear infinite; margin:0 auto 12px; }
+  .map-spinner.red { border-color:var(--latte-3); border-top-color:var(--burgundy-2); }
 
-  .loading-state { text-align:center; padding:80px 20px; color:#94a3b8; }
-  .loading-state .spinner { width:32px; height:32px; border:3px solid #e2e8f0; border-top-color:#2563eb; border-radius:50%; animation:spin 0.7s linear infinite; margin:0 auto 16px; }
+  /* first-load skeleton */
+  .loading-state { padding:8px 0; }
+  .sk-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:18px; }
+  .sk { border-radius:16px; height:118px; background:linear-gradient(100deg,var(--latte-2) 30%,#FFFDF7 50%,var(--latte-2) 70%); background-size:300% 100%; animation:shimmer 1.4s linear infinite; border:1px solid var(--line); }
+  .sk.tall { height:340px; border-radius:20px; }
+  .sk-caption { text-align:center; font-size:12px; color:var(--muted); margin-top:14px; letter-spacing:.06em; }
+  @keyframes shimmer { from{background-position:100% 0} to{background-position:0 0} }
   @keyframes spin { to { transform:rotate(360deg); } }
-  .error-state { text-align:center; padding:60px 20px; color:#ef4444; }
+  .error-state { text-align:center; padding:60px 20px; color:var(--burgundy); background:var(--card); border:1px solid var(--line); border-radius:20px; }
+  .error-state strong { font-family:var(--font-display); font-size:20px; display:block; margin-bottom:6px; }
+
+  .dash-footer { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:28px; color:var(--muted); font-size:11.5px; letter-spacing:.04em; }
+  .dash-footer .brand-full { width:70px; }
 
   @media (max-width:900px) {
     .map-container { grid-template-columns:1fr; }
-    #indiaMapSvg { height:380px; }
+    #indiaMapSvg { height:440px; }
     .world-map-svg { height:320px; }
-    .state-list { max-height:220px; }
+    .state-list { max-height:260px; }
+    .auth-shell { grid-template-columns:1fr; max-width:480px; }
+    .auth-hero { min-height:200px; padding:40px 32px; }
+    .hero-title { font-size:30px; }
+    .hero-logo { width:220px; }
   }
   @media (max-width:700px) {
-    .main { padding:16px; }
-    header { padding:14px 16px; }
+    .main { padding:18px 16px 40px; }
+    header { padding:12px 16px; }
+    .logo-sep, .logo .brand-full, .user-info span { display:none; }
     .charts-grid { grid-template-columns:1fr; }
     .filter-bar { gap:12px; }
-    .login-card, .pending-card { padding:36px 24px; margin:16px; }
+    .filter-divider { display:none; }
+    .btn-clear { margin-left:0; }
+    .auth-panel { padding:36px 28px; }
+    .pending-card { padding:40px 26px; }
+    .page-title { font-size:26px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
   }
 </style>
 </head>
 <body>
 
 <!-- LOGIN -->
-<div id="loginPage" style="display:none;">
-  <div class="login-card">
-    <div class="login-logo">Insight<span>Flow</span></div>
-    <div class="login-sub">Sign in to access the dashboard</div>
-    <button class="btn-google" onclick="signInWithGoogle()">
-      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google"/>
-      Continue with Google
-    </button>
-    <div class="login-note">Only authorised members can access this dashboard.</div>
+<div id="loginPage" class="auth-page" style="display:none;">
+  <div class="auth-bg" aria-hidden="true">
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+    <div class="dotgrid"></div><div class="grain"></div>
   </div>
+  <main class="auth-shell">
+    <section class="auth-hero">
+      <div class="hero-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+      <img class="brand-full hero-logo" src="1.png" alt="DBMCI one"/>
+    </section>
+    <section class="auth-panel">
+      <p class="auth-sub">Sign in to access the dashboard</p>
+      <button class="btn-google" id="btnGoogle" onclick="signInWithGoogle()">
+        <span class="g-ico"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt=""/></span>
+        <span class="g-label">Continue with Google</span>
+        <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <div class="login-note">Only authorised members can access this dashboard.</div>
+    </section>
+  </main>
 </div>
 
 <!-- PENDING -->
-<div id="pendingPage" style="display:none; min-height:100vh; align-items:center; justify-content:center; background:linear-gradient(135deg,#eff6ff 0%,#f0fdf4 100%);">
+<div id="pendingPage" class="auth-page" style="display:none;">
+  <div class="auth-bg" aria-hidden="true">
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+    <div class="dotgrid"></div><div class="grain"></div>
+  </div>
   <div class="pending-card">
-    <div class="pending-icon">⏳</div>
+    <div class="pending-icon"><img class="brand-shield" src="3.png" alt="DBMCI"/></div>
     <div class="pending-title">Access Requested</div>
     <div class="pending-sub">Your request has been sent to the admin for approval.<br>You'll get access once it's approved. Please check back later.</div>
     <button class="btn-signout" onclick="signOut()">Sign out</button>
@@ -182,7 +365,12 @@
 <!-- DASHBOARD -->
 <div id="dashboardPage" style="display:none;">
   <header>
-    <div class="logo">Insight <span>Flow</span></div>
+    <div class="logo">
+      <img class="brand-shield" src="3.png" alt="DBMCI"/>
+      <div class="logo-text">Insight <span>Flow</span></div>
+      <div class="logo-sep"></div>
+      <img class="brand-full" src="1.png" alt="DBMCI one"/>
+    </div>
     <div class="header-right">
       <span class="last-updated" id="lastUpdated">Fetching data…</span>
       <span class="live-badge"><span class="live-dot"></span> Live · Auto-refresh 60s</span>
@@ -194,18 +382,24 @@
     </div>
   </header>
   <div class="main">
+    <div class="page-head">
+      <div>
+        <div class="page-eyebrow">Acquisition overview</div>
+        <h1 class="page-title">Sign Ups &amp; <em>Sign Ins</em></h1>
+      </div>
+    </div>
     <div class="filter-bar">
       <div class="filter-group">
-        <label>Year</label>
+        <label for="yearSel">Year</label>
         <select id="yearSel"><option value="all">All years</option></select>
       </div>
       <div class="filter-group">
-        <label>Month</label>
+        <label for="monthSel">Month</label>
         <select id="monthSel"><option value="all">All months</option></select>
       </div>
       <div class="filter-divider"></div>
       <div class="filter-group">
-        <label>Date range</label>
+        <label for="dateFrom">Date range</label>
         <div class="date-range">
           <input type="date" id="dateFrom"/>
           <span>to</span>
@@ -214,7 +408,7 @@
       </div>
       <div class="filter-divider"></div>
       <div class="filter-group">
-        <label>Type</label>
+        <label for="typeSel">Type</label>
         <select id="typeSel">
           <option value="all">Sign Ups + Sign Ins</option>
           <option value="signup">Sign Ups only</option>
@@ -223,7 +417,7 @@
       </div>
       <div class="filter-divider"></div>
       <div class="filter-group">
-        <label>View by</label>
+        <label for="viewSel">View by</label>
         <select id="viewSel">
           <option value="monthly">Monthly</option>
           <option value="weekly">Weekly</option>
@@ -234,8 +428,13 @@
     </div>
     <div class="active-filters" id="activeTags"></div>
     <div id="appContent">
-      <div class="loading-state"><div class="spinner"></div>Loading data…</div>
+      <div class="loading-state">
+        <div class="sk-row"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+        <div class="sk tall"></div>
+        <div class="sk-caption">Loading data…</div>
+      </div>
     </div>
+    <div class="dash-footer"><span>Powered by</span><img class="brand-full" src="1.png" alt="DBMCI one"/></div>
   </div>
 </div>
 
@@ -244,6 +443,9 @@
   <div class="tt-state" id="ttState"></div>
   <div class="tt-count" id="ttCount"></div>
 </div>
+
+<!-- India state boundaries (official Survey-of-India outline incl. complete J&K and Ladakh), TopoJSON, embedded so the map never depends on a third-party host -->
+<script type="application/json" id="indiaTopo">{"type":"Topology","arcs":[[[6722,1988],[-15,-12],[-34,16],[49,-4]],[[11886,31559],[-121,15],[-40,91],[176,-9]],[[11901,31656],[-15,-97]],[[33012,22382],[81,246],[-40,437]],[[33053,23065],[325,-88],[366,319],[287,-9]],[[34031,23287],[-46,-392],[378,-125]],[[34363,22770],[197,-125],[42,-365],[-48,-566],[-126,-285],[-142,67],[-140,-459],[130,-374],[-38,-322],[-151,27],[-153,-243],[-320,177],[-136,-36],[-132,815],[-188,257],[-10,510],[-136,534]],[[16009,6849],[-44,-147]],[[15965,6702],[-65,-293],[132,-589],[-9,-252]],[[16023,5568],[-173,-75],[171,-134]],[[16021,5359],[32,-617],[-143,-116],[-521,60],[-165,-116],[-21,-236],[-370,-477],[-111,-290],[226,-225],[-264,-55],[-402,-167],[-211,-18],[-268,-188],[-77,-120],[-40,-505],[-117,-161],[-295,-169],[-65,-116],[-477,-91],[-291,115],[-184,147]],[[12257,2014],[224,283],[-126,310],[117,181],[-146,173],[163,188],[19,193],[165,299],[-115,102],[-207,12],[109,247],[-46,103],[102,469],[-146,165],[-272,-182],[-113,44],[-115,225],[125,473],[-105,116],[-238,91],[134,185],[-318,252],[-84,156],[-310,183],[251,191]],[[11325,6473],[195,-65],[377,43],[100,185],[276,-29],[249,47],[187,-54],[90,232],[249,11],[136,212],[-417,173],[197,163],[-19,397],[189,6],[125,256],[134,32],[414,-172]],[[13807,7910],[247,-176],[247,205],[40,276],[370,137],[371,-99],[98,112],[278,109],[132,116],[563,116],[182,165],[260,100]],[[16595,8971],[104,-381],[-60,-176],[-63,-479],[-159,-486],[-178,-207],[-230,-393]],[[8218,20038],[-71,87],[37,257],[128,303],[-90,105],[155,162],[159,-11],[117,240],[-199,321]],[[8454,21502],[256,32],[311,180],[-280,132],[59,131],[376,174],[128,281],[-52,144],[98,219],[-147,269],[-16,237],[-216,78],[122,136],[282,142],[-46,218],[216,25],[102,210],[199,-110],[-209,-271],[372,-88],[209,1],[241,106],[186,-289],[-27,-132],[-236,-62],[117,-200],[-86,-134],[117,-114],[-184,-120],[-247,78],[-81,-141],[311,-225],[143,158],[196,39],[247,392],[279,67],[251,-54],[190,87],[216,-201],[165,125],[-123,192],[324,263],[-48,200],[-216,439],[597,52],[136,189],[-61,247],[-578,-167],[-481,163],[-107,158],[42,410],[331,140],[155,196],[506,230],[228,180],[138,11],[501,326],[253,22],[182,207]],[[13795,26480],[186,49],[255,-140],[323,7],[309,-129],[-23,-121],[199,-183],[4,-135],[-196,-186],[-63,-224],[-253,-406],[64,-132],[-209,-80],[-282,16],[-147,-321],[140,-272],[-376,-325],[142,-281],[-10,-281],[138,-100],[297,-27],[301,-231],[226,224],[-25,263],[-236,208],[-15,203],[-188,129],[10,151],[-174,270],[300,240],[314,-149],[232,-310],[263,52],[113,-56],[224,85],[143,-67],[249,96],[242,196],[258,73],[251,-203],[-4,-229],[136,-38],[471,192],[138,-290],[293,-71],[142,185],[379,178],[174,-167],[307,-96],[69,-189],[375,-69],[111,-246],[510,119],[174,-159],[-73,-543],[94,-268]],[[20077,22692],[-431,-234],[-569,41],[-220,73],[-421,-274],[-4,-199],[419,29],[94,-158],[293,-133],[-105,-277],[-247,-33],[11,-127],[-450,-588],[-201,-63],[-201,47],[-297,-118],[-147,-497],[-132,67],[-123,-459],[-140,-132],[31,-249],[-104,-185]],[[17133,19223],[-327,142],[-211,234],[-201,-10],[-278,-114],[-245,104],[-274,-82],[-59,176],[-358,58],[-15,-93],[-420,-76],[-23,-118],[-431,-18],[-331,134],[-429,-221],[-741,-62],[120,202],[-132,321],[-572,-76],[-383,-203],[3,-126],[-222,-174],[2,-194],[-182,9],[-147,-152],[-295,3],[-10,233],[-88,154],[-975,11],[-377,109],[-75,137],[-260,89],[-383,40],[-106,82],[27,245],[-126,156],[-207,-127],[-184,22]],[[17133,19223],[-65,-141],[-205,-68],[0,-324],[113,7],[96,-461],[12,-334],[-316,-116],[206,-190],[-105,-361],[278,-164],[59,-114],[247,-127],[-59,-205],[-138,-101],[-368,65],[-289,-521],[107,-125],[-101,-169]],[[16605,15774],[-215,-52],[-216,245],[-44,386],[67,317],[-320,278],[-373,-143],[-299,121],[-213,-80],[-220,24],[27,140],[-157,139],[-561,69],[-213,-161],[46,-278],[-134,-70],[-50,-251],[-316,138],[-111,-51],[-90,-304],[59,-354],[-138,-329],[-195,-9],[-63,-339]],[[12876,15210],[-195,13],[-125,185],[-345,-385],[-155,49],[-44,-359],[-360,-261],[-444,-160],[69,-372],[-209,67],[-408,-56],[-408,203],[-82,-123],[111,-145],[15,-388],[-527,-31],[-134,-149],[-128,143],[-255,-118],[-72,-118],[-732,-288],[2,-301],[224,-102],[-23,-277],[-161,-363],[-306,-58],[-6,-91]],[[8178,11725],[-174,-53],[-71,173],[-347,-18]],[[7586,11827],[-132,239],[-107,36],[-194,563],[-23,332],[-103,364],[17,296],[-145,356],[-8,261],[-387,1161],[54,103],[-180,481],[-6,526],[-197,702],[166,390]],[[6341,17637],[255,102]],[[6596,17739],[4,-107],[337,-9]],[[6937,17623],[281,111],[-17,239],[88,145],[-84,169],[92,127],[370,-205],[128,74],[142,289],[-127,208],[-46,233],[477,520],[-450,-63],[63,256],[-88,166],[452,146]],[[20077,22692],[184,-120],[356,67],[167,238]],[[20784,22877],[140,-22],[191,-294],[184,-56],[94,-278],[329,-139],[-71,-156],[152,-69],[-50,-214],[193,-253],[268,-1],[-187,-380],[-211,-70],[-98,-145]],[[21718,20800],[-3,-207],[-200,-37],[-323,-185],[-123,-208],[73,-290],[-285,-271],[-261,-635],[-310,47],[-446,-27],[-108,-274],[-138,-159],[-166,63],[136,-580],[-52,-124],[-2,-375],[437,-89],[-29,-209],[-140,-72],[-203,177],[-138,-98],[-105,184],[-442,172],[-104,-269],[268,-146],[-9,-215],[256,-936],[-120,-172],[-353,-169],[14,-119],[-192,-200],[-329,-236],[-65,-346],[-117,-211]],[[18139,14584],[-316,53],[-111,-80]],[[17712,14557],[-94,-4],[-50,490],[-306,6],[-69,355],[-343,252],[-245,118]],[[6937,17623],[-230,270],[-111,-154]],[[6341,17637],[-48,147],[121,165]],[[6414,17949],[80,124]],[[6494,18073],[-44,381],[-182,393],[-139,68],[118,564],[-9,156],[-261,394],[79,313],[126,129],[-387,47],[-235,-558],[-14,-187],[156,-165],[-100,-224],[-174,-203],[7,-136],[-825,-335],[-630,-282],[-69,15]],[[3911,18443],[-109,0]],[[3802,18443],[-127,-69],[-519,209],[-488,352],[-525,555],[-672,557],[-343,364],[54,272],[216,-121],[243,-47],[383,78],[485,227],[205,12],[375,465],[437,375],[-293,-16],[-264,51],[-316,-390],[-592,-164],[-316,20],[-391,84],[-682,390],[-113,245],[-205,85],[-124,209],[-230,30],[92,361],[178,120],[567,7],[15,429],[249,9],[339,-87],[163,58],[385,16],[188,-162],[402,0],[115,164],[634,168],[-2,-224],[320,-42],[247,192],[0,303],[172,105]],[[4064,23633],[241,-78],[261,84],[243,-53],[550,96],[147,-119],[709,-209],[61,-127],[580,-16],[-116,-213],[201,-154],[262,-47],[-50,-299],[144,-146],[249,-110],[-40,-227],[279,-31],[571,-319],[98,-163]],[[21718,20800],[253,-198],[318,-35],[144,100],[295,-11],[438,95],[10,-309],[-67,-178],[337,-52],[168,107],[684,-238],[153,174],[27,289],[-90,199],[437,-49],[105,-130],[188,-4],[316,-172]],[[25434,20388],[151,-156],[261,-78],[-37,-165],[330,67],[55,-213],[217,-47],[59,-201]],[[26470,19595],[-105,-93],[-355,-47],[-272,-199],[-132,-349],[278,-500],[-366,-238],[-17,-263],[-333,-203],[-224,-263],[-194,-107],[-751,-205],[-446,-207],[-509,-359],[-232,-211],[-151,-51]],[[22661,16300],[-255,-90],[-268,-345],[-314,-40],[-272,76],[-134,267],[-178,107],[-249,-85],[-94,-213],[-284,-159],[-95,43],[-186,-234],[61,-83],[-103,-243],[-221,120],[-46,-146],[-229,33],[-165,214],[-234,-453],[6,-185],[-393,32],[-568,-325],[-301,-7]],[[13807,7910],[30,132],[293,151],[163,397],[-304,114],[51,298],[-281,-25],[-102,194],[-9,194],[-199,127],[-213,-58],[-44,-127],[-446,-180],[-31,212],[-345,35],[-159,-167],[-120,111],[268,245],[203,23],[99,191],[-40,132],[-310,82],[-182,-135],[-165,149],[23,187],[-187,149],[141,484],[337,85],[52,342],[-121,47],[-51,671],[304,169],[364,-49]],[[12826,12090],[395,-71],[115,42],[394,-64],[111,200],[211,87],[262,12],[190,-99],[396,306],[253,-20],[6,378],[785,281],[213,-118],[147,143],[0,300],[180,65],[184,-187],[339,-147],[44,200],[-132,197],[103,111],[362,-149],[48,160],[402,93],[186,235],[-396,146],[-184,284],[272,82]],[[22661,16300],[86,-58],[-561,-685],[-309,-320],[-637,-308],[-332,-294],[-101,-172],[-253,-220],[-847,-410],[-306,-252],[-96,-240],[155,-27],[-65,-392],[-821,-326],[-441,42],[-245,-178],[-90,-309],[-182,-163],[-8,-127],[-243,-63],[-78,212],[-326,-20],[-301,-171],[-264,-468],[-113,-473],[94,-358],[119,-201],[-90,-472],[21,-246],[149,-341],[19,-289]],[[11325,6473],[-288,250],[-461,120],[-104,138],[-298,132],[-211,285],[-8,167],[-186,33],[-231,207],[-332,103]],[[9206,7908],[-63,116],[-145,617],[-64,423],[-120,384],[-92,80],[-165,570],[-172,275],[-8,122],[-199,87],[-44,152]],[[8134,10734],[159,33],[130,153],[36,431],[-118,396],[-163,-22]],[[12876,15210],[144,-426],[-278,-363],[82,-348],[-203,-360],[182,-152],[-98,-425],[-13,-268],[-176,-143],[419,-87],[-128,-160],[19,-388]],[[8134,10734],[-142,204],[-134,395],[-161,185],[-111,309]],[[12257,2014],[-191,170],[-563,635],[-94,291],[-217,475],[-55,404],[-245,782],[-261,543],[-115,435],[-176,399],[-109,69],[-88,296],[-414,404],[-69,-1],[-454,992]],[[25434,20388],[161,243],[-109,232],[-475,283],[23,180],[-265,92],[-270,196],[-218,29],[-90,134],[90,283],[211,20],[371,-114],[240,296],[432,83],[0,178],[157,64],[232,-93],[485,225],[262,239],[232,289],[-10,265],[219,515],[-217,151],[-115,225]],[[26780,24403],[77,208],[348,238],[-176,355],[-59,229],[588,385],[-54,168],[-178,118]],[[27326,26104],[105,296],[-90,236],[-176,208],[63,147]],[[27228,26991],[159,-145],[370,-51],[146,138],[260,-49]],[[28163,26884],[197,-40],[75,-150],[285,-249],[337,64],[652,-207]],[[29709,26302],[-23,-374],[-144,-321]],[[29542,25607],[-257,-218],[-264,6],[-266,170],[-79,332],[-233,-141],[-228,60],[-464,308],[129,-261],[-223,-189],[-237,-96],[-117,-288],[69,-180],[169,-16],[256,-156],[-11,-91],[274,-154],[226,60],[38,-211],[203,-120],[-107,-123],[-648,27],[-57,-304],[-301,-144],[-201,-225],[144,-237],[277,-89],[307,-178],[249,-71],[-12,-453],[-172,-66],[-19,-323],[232,-225],[-73,-283],[318,-34],[-115,-314],[153,-163],[-77,-114],[209,-726],[4,-341],[-596,7],[-258,-49],[-243,-250],[-167,299],[-111,83],[-148,-246],[-229,-174],[-416,-111]],[[3911,18443],[-109,0]],[[6414,17949],[80,124]],[[16009,6849],[-44,-147]],[[16023,5568],[-2,-209]],[[32804,26560],[-108,226],[50,280],[-178,243],[-391,29],[-124,134],[90,287],[268,11],[75,-116],[241,49],[274,136],[71,-109],[346,54],[236,205],[-98,120],[190,178],[306,134],[215,170],[216,274],[387,22],[464,75],[49,168],[219,151],[182,254],[369,107],[163,130],[266,-190],[519,-98],[276,-98],[115,234],[471,234],[282,93],[212,-300],[-128,-241],[504,-109],[90,-330],[-353,-272],[-17,-169],[477,102],[161,-127],[293,-71],[130,69],[385,-191],[-161,-419],[-304,-199],[-175,-180],[81,-279],[276,-343],[-138,-65],[-278,128],[-86,207],[-261,26],[-134,-89],[-276,-6],[-390,-150],[-104,-171],[-197,-47],[-77,-158],[-342,-103],[-94,-158],[-263,-20]],[[37076,26282],[-53,464]],[[37023,26746],[346,129],[48,145],[510,38],[36,218],[-149,392],[268,299],[-498,-5],[-125,-100],[-281,-16],[-626,-185],[-533,-227],[-308,102],[-25,-169],[-565,-470],[31,-107],[-224,-131],[-881,-72],[-184,114],[-293,42],[-150,-98],[-616,-85]],[[33053,23065],[-110,349]],[[32943,23414],[110,301],[124,151],[178,38],[-124,197]],[[33231,24101],[268,113],[235,221],[-478,577],[-299,-5],[-125,433],[-758,-14],[-184,-256],[-151,2],[-155,-156],[-102,168],[-272,129],[-433,-38],[-270,94],[-513,-101],[-220,-247],[166,-158],[-203,-172]],[[29737,24691],[-61,337],[82,282],[-216,297]],[[29709,26302],[469,100],[50,112],[256,62],[410,-180],[847,15],[503,43],[259,140],[301,-34]],[[37023,26746],[-293,-159],[-159,-6],[-178,-210],[-205,-33],[-412,-216],[-389,-513],[-163,-434],[-245,11],[-511,-408],[174,-143],[19,-169]],[[34661,24466],[-122,-87],[-508,-1092]],[[37076,26282],[-237,-307],[84,-134],[-9,-317],[-140,-287],[36,-196],[-318,-328],[-182,-64]],[[36310,24649],[-354,120],[-285,-53],[-276,95],[-276,-138],[-272,-348],[-186,141]],[[33231,24101],[-470,204],[-961,-10],[-408,33],[-310,-56],[-471,13],[-546,72],[-188,100],[-191,-4],[51,238]],[[36310,24649],[-136,-305],[230,-234],[-157,-370],[-348,-346],[44,-75],[-159,-270],[-184,-508],[-190,105],[-287,-1],[-251,112],[-163,-91],[-174,193],[-172,-89]],[[33012,22382],[-199,7],[-199,-332],[-149,-46],[-146,-237],[65,-269],[-117,-100],[-243,17],[-121,345],[-185,21],[-88,276],[-129,143],[-7,194],[197,338],[452,140],[159,186],[155,-81],[153,263],[136,-7],[197,174]],[[33683,7141],[-67,-269],[115,-116],[-54,-365],[-117,-138],[-157,283],[69,171],[29,334],[182,100]],[[33845,7344],[-239,-4],[63,521],[67,183],[65,699],[200,241],[76,-60],[29,-337],[-42,-253],[-167,-36],[86,-675],[-138,-279]],[[33361,5452],[105,-285],[-90,-212],[-134,39],[-76,305],[195,153]],[[35163,626],[107,-385],[-157,-241],[-212,475],[262,151]],[[13795,26480],[-101,154],[-221,-80],[-310,58],[-322,-150],[-49,108],[235,93],[-151,185],[130,172],[-419,376],[-77,359]],[[12510,27755],[337,169],[-73,208],[39,378],[-215,198]],[[12598,28708],[-180,439]],[[12418,29147],[-67,237],[-84,791],[165,405],[488,486],[-4,94]],[[12916,31160],[-6,29]],[[12910,31189],[525,-210],[-216,-192],[-117,-278],[142,-279],[147,52],[128,-174],[431,285],[240,-96],[145,-220],[422,-158],[-226,-230],[228,-192],[149,67],[306,-234],[445,-192],[323,54],[184,-218],[150,151]],[[16316,29125],[540,-280],[128,88],[222,-162],[462,-216],[220,-62],[146,-212],[216,-150],[557,-300],[253,89],[519,-323],[295,58],[121,-179],[241,-115],[356,-61],[140,-156],[142,190],[299,-14],[339,-176]],[[21512,27144],[180,-213],[93,-379],[272,-109],[29,-270],[-230,40],[-281,-241],[341,-95],[-138,-364],[329,-203],[79,18],[371,-222],[-92,-147],[-653,-58],[-205,-103],[-115,-163],[-423,-165],[-258,-165],[63,-532],[184,-181],[-37,-156]],[[21021,23436],[-140,-37],[12,-305],[-109,-217]],[[4064,23633],[-239,349],[-67,275],[-305,329],[12,368],[-393,-4],[-161,53],[-232,298],[-21,190],[123,221],[0,398],[-393,36],[-515,216],[4,352],[101,230],[600,499],[147,321],[326,272],[186,33],[233,-152],[111,-263],[203,-17],[408,167],[632,56],[284,102],[73,219],[381,360],[128,362],[142,151],[741,323],[463,718],[156,494],[559,160],[222,166]],[[7973,30915],[-100,-290],[864,-43]],[[8737,30582],[123,-249],[-56,-248],[37,-264],[459,-3],[196,-176],[444,42],[-19,-262],[187,-119],[46,-474],[454,-294],[221,-223],[-77,-129],[-38,-357],[281,-71],[-23,263],[274,167],[251,-120],[425,247],[159,-109],[-38,-390],[467,-58]],[[12598,28708],[-237,-153],[-106,138],[-344,54],[172,195],[-40,132],[375,73]],[[11901,31656],[-84,197]],[[11817,31853],[191,-5],[148,-200],[195,-85],[-61,-160],[117,-99],[509,-144]],[[8737,30582],[165,-38],[226,107],[253,-166],[266,-30],[-31,-234],[242,38],[157,147],[164,-89],[272,109],[230,-124],[366,147],[-58,114],[113,215],[213,74],[412,238],[50,136],[224,-4],[19,243],[-134,94]],[[27228,26991],[8,341],[209,410],[11,202],[567,207],[307,-140],[7,-428],[-115,-136],[39,-196],[172,-127],[-270,-240]],[[26780,24403],[-218,96],[-100,-180],[-208,38],[-44,-178],[-205,-92],[-127,-517],[-191,-105],[-217,92],[-195,-13],[-153,-128],[-65,-182],[-240,124],[33,125],[-230,56],[-107,232],[-167,-54],[-266,107],[-84,-301],[-184,-78],[-230,29],[-391,-243],[-392,212],[-297,-173],[-121,-148],[-211,139],[-118,176],[-437,29],[-299,-59],[-295,29]],[[21512,27144],[323,239],[249,-161],[466,-73],[95,-156],[-65,-228],[437,-117],[94,-112],[417,-176],[286,127],[254,-38],[-9,-178],[186,-140],[233,129],[703,-168],[247,-149],[169,22],[268,156],[163,-205],[413,47],[268,-80],[259,74],[253,-58],[105,205]],[[8218,37387],[-481,194],[-130,148],[115,222],[-205,61],[-312,-10],[-370,205],[-65,215],[-546,-65],[-214,111],[84,455],[251,64],[291,194],[184,303],[431,76],[356,-80],[222,136],[263,26],[511,241],[383,116],[291,-227],[577,194],[178,-319],[195,-65],[182,-229],[450,-150],[243,-167],[131,16],[178,-196],[222,-36],[216,-180],[-107,-125],[291,-223],[678,-171],[6,-181],[243,-64],[483,136],[235,-43],[184,241],[341,55],[197,125],[403,45],[235,-74],[115,188],[222,22],[60,-130],[614,-151],[175,73],[149,-207],[251,-96],[50,-182],[-199,-401],[-10,-216],[-144,-381],[-402,-114],[25,-189],[-391,-12],[115,-254],[-325,-325],[-456,20],[-159,-100],[276,-473],[-263,-57],[102,-317],[636,-100],[-106,-228],[62,-164],[281,-292],[-245,-274],[-176,80],[-280,-276],[-182,-59],[-170,134],[-132,283],[-136,0],[-360,-171]],[[14035,33992],[-14,307],[-230,-124],[-279,-58],[-376,461],[-551,-201],[-257,212],[-297,67],[-220,294]],[[11811,34950],[-370,350],[-264,73],[-61,225],[-333,337],[-215,-25],[-243,239],[-374,164],[-128,199],[50,125],[-161,131],[-693,56],[-226,267],[28,179],[-139,133],[-320,-96],[-144,80]],[[11811,34950],[-174,-118],[-322,33],[-257,-218],[-367,-196],[-50,-315],[-111,-162]],[[10530,33974],[-443,-268],[-235,50]],[[9852,33756],[-320,151],[-220,-18],[-364,60],[-29,390],[-379,-40],[-582,303],[-368,132],[-169,336],[77,306],[-82,62],[38,347],[-92,134],[-40,310],[-140,203],[77,263],[235,17],[180,265],[293,72],[251,338]],[[11817,31853],[-209,126],[29,277],[-203,80],[-144,189],[-262,-146],[-251,434],[-146,421],[-350,167],[-23,230],[322,191],[-50,152]],[[14035,33992],[187,-147],[-71,-177],[410,-378],[-105,-288],[193,-220],[-153,-94],[21,-225],[180,-109]],[[14697,32354],[-99,-112],[-445,0],[-155,116],[-693,-234],[-79,-338],[-141,-118],[153,-341],[-328,-138]],[[7973,30915],[-121,220],[115,165],[345,272],[205,267],[316,190],[-117,125],[56,307],[136,122],[-203,373],[224,242],[337,159],[358,31],[281,153],[-53,215]],[[14697,32354],[261,227],[220,-162],[117,-261],[387,-267],[178,60],[605,-225],[105,-83],[-51,-212],[540,-149],[268,-194],[268,-75],[-96,-123],[-513,-428],[-257,-145],[58,-191],[-228,-199],[105,-189],[-239,-263],[-109,-350]]],"transform":{"scale":[0.0007307406551976782,0.0007577835657631988],"translate":[68.14184033516352,6.7663731530378]},"objects":{"states_in":{"type":"GeometryCollection","geometries":[{"arcs":[[0]],"type":"Polygon","properties":{"name":"Lakshadweep"}},{"arcs":[[1,2]],"type":"Polygon","properties":{"name":"Chandigarh"}},{"arcs":[[3,4,5,6]],"type":"Polygon","properties":{"name":"Mizoram"}},{"arcs":[[7,8,9,10,11,12,13,14]],"type":"Polygon","properties":{"name":"Tamil Nadu"}},{"arcs":[[15,16,17,18,19]],"type":"Polygon","properties":{"name":"Madhya Pradesh"}},{"arcs":[[-20,20,21,22,23,24,25,26,27]],"type":"Polygon","properties":{"name":"Maharashtra"}},{"arcs":[[-19,28,29,30,31,32,-21]],"type":"Polygon","properties":{"name":"Chhattisgarh"}},{"arcs":[[-16,-28,33,-26,34,35,36,37,38,39]],"type":"Polygon","properties":{"name":"Gujarat"}},{"arcs":[[-31,40,41,42,43]],"type":"Polygon","properties":{"name":"Odisha"}},{"arcs":[[-14,44,45,-32,-44,46]],"type":"Polygon","properties":{"name":"Andhra Pradesh"}},{"arcs":[[-13,47,48,49,-23,50,-45]],"type":"Polygon","properties":{"name":"Karnataka"}},{"arcs":[[-24,-50,51]],"type":"Polygon","properties":{"name":"Goa"}},{"arcs":[[-12,52,-48]],"type":"Polygon","properties":{"name":"Kerala"}},{"arcs":[[-22,-33,-46,-51]],"type":"Polygon","properties":{"name":"Telangana"}},{"arcs":[[-42,53,54,55,56,57,58,59]],"type":"Polygon","properties":{"name":"West Bengal"}},{"arcs":[[-27,-34]],"type":"Polygon","properties":{"name":"Dadra and Nagar Haveli and Daman and Diu"}},{"arcs":[[-10,63]],"type":"Polygon","properties":{"name":"Puducherry"}},{"arcs":[[64,65,66]],"type":"Polygon","properties":{"name":"Arunachal Pradesh"}},{"arcs":[[-5,67,68,69,70,-59,71,-67,72,73]],"type":"Polygon","properties":{"name":"Assam"}},{"arcs":[[-66,74,75,-73]],"type":"Polygon","properties":{"name":"Nagaland"}},{"arcs":[[-70,76]],"type":"Polygon","properties":{"name":"Meghalaya"}},{"arcs":[[-6,-74,-76,77]],"type":"Polygon","properties":{"name":"Manipur"}},{"arcs":[[-4,78,-68]],"type":"Polygon","properties":{"name":"Tripura"}},{"arcs":[[[79]],[[80]],[[81]],[[82]]],"type":"MultiPolygon","properties":{"name":"Andaman and Nicobar Islands"}},{"arcs":[[-18,83,84,85,86,87,88,89,90,91,-29]],"type":"Polygon","properties":{"name":"Uttar Pradesh"}},{"arcs":[[-17,-40,92,93,94,-84]],"type":"Polygon","properties":{"name":"Rajasthan"}},{"arcs":[[-86,95]],"type":"Polygon","properties":{"name":"Delhi"}},{"arcs":[[-3,96,97,-87,-96,-85,-95,98]],"type":"Polygon","properties":{"name":"Haryana"}},{"arcs":[[-57,99]],"type":"Polygon","properties":{"name":"Sikkim"}},{"arcs":[[-55,100,-91,101]],"type":"Polygon","properties":{"name":"Bihar"}},{"arcs":[[-30,-92,-101,-54,-41]],"type":"Polygon","properties":{"name":"Jharkhand"}},{"arcs":[[102,103,104]],"type":"Polygon","properties":{"name":"Ladakh"}},{"arcs":[[-105,105,106,107]],"type":"Polygon","properties":{"name":"Jammu and Kashmir"}},{"arcs":[[-88,-98,108,-106,-104,109,110]],"type":"Polygon","properties":{"name":"Himachal Pradesh"}},{"arcs":[[-2,-99,-94,111,-107,-109,-97]],"type":"Polygon","properties":{"name":"Punjab"}},{"arcs":[[-89,-111,112]],"type":"Polygon","properties":{"name":"Uttarakhand"}}]}}}</script>
 
 <script>
 // ── SUPABASE ──
@@ -255,8 +457,13 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON, {
 });
 
 async function signInWithGoogle() {
+  const btn=document.getElementById('btnGoogle');
+  if(btn){ btn.setAttribute('aria-busy','true'); btn.querySelector('.g-label').textContent='Redirecting to Google…'; }
   const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:window.location.origin+window.location.pathname } });
-  if (error) alert('Login failed: '+error.message);
+  if (error) {
+    if(btn){ btn.removeAttribute('aria-busy'); btn.querySelector('.g-label').textContent='Continue with Google'; }
+    alert('Login failed: '+error.message);
+  }
 }
 async function signOut() { await sb.auth.signOut(); showPage('login'); }
 
@@ -288,7 +495,7 @@ async function initAuth() {
     showPage('dashboard');
     const av=user.user_metadata?.avatar_url;
     const el=document.getElementById('userAvatar');
-    if (av) el.innerHTML=`<img src="${av}" alt="av"/>`;
+    if (av) { const img=new Image(); img.alt='av'; img.referrerPolicy='no-referrer'; img.src=av; el.replaceChildren(img); }
     else el.textContent=email[0].toUpperCase();
     document.getElementById('userEmail').textContent=email;
     attachListeners(); fetchData(); setInterval(fetchData,60000);
@@ -313,6 +520,24 @@ async function bootApp(){
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bootApp);
 else bootApp();
+
+// ── UI HELPERS ──
+const REDUCED_MOTION=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let firstPaint=true;
+const prevMetrics={};
+/** Animate a number from its last rendered value to the new one (easeOutCubic). */
+function countUp(el,key,to){
+  const from=prevMetrics[key]??0; prevMetrics[key]=to;
+  if(REDUCED_MOTION||from===to){ el.textContent=to.toLocaleString(); return; }
+  const dur=1100, t0=performance.now();
+  const step=now=>{
+    const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(from+(to-from)*e).toLocaleString();
+    if(p<1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 
 // ── DASHBOARD ──
 const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vR_-2XkH8w9vaODhrkjtkMI-qA1oefVdRTG4go9l3jV3xKoQR2tLXAQvBfybQhiK2ThzXx-zDCjN4ff/pub?gid=0&single=true&output=csv';
@@ -456,7 +681,7 @@ function updateActiveTags(){
   if(to)           tags.push({label:'To: '+to,     clear:()=>{document.getElementById('dateTo').value='';renderDashboard();}});
   window._tagClears=tags.map(t=>t.clear);
   const c=document.getElementById('activeTags'); c.innerHTML='';
-  tags.forEach((t,i)=>{ const el=document.createElement('div'); el.className='filter-tag'; el.innerHTML=`${t.label} <button onclick="window._tagClears[${i}]()">×</button>`; c.appendChild(el); });
+  tags.forEach((t,i)=>{ const el=document.createElement('div'); el.className='filter-tag'; el.innerHTML=`${escapeHtml(t.label)} <button aria-label="Remove filter" onclick="window._tagClears[${i}]()">×</button>`; c.appendChild(el); });
 }
 function groupData(rows,view){
   const map={};
@@ -483,7 +708,7 @@ function groupData(rows,view){
   };
 }
 
-// ── CHANGE 1: Year of Admission now counts ALL rows (signups + signins) ──
+// Year of Admission counts ALL rows (signups + signins)
 function getYearAdmissionData(rows){
   const map={};
   rows.forEach(r=>{
@@ -494,14 +719,14 @@ function getYearAdmissionData(rows){
   return{labels:sorted,data:sorted.map(y=>map[y]),total:Object.values(map).reduce((a,b)=>a+b,0)};
 }
 
-// ── CHANGE 2: India map now counts ALL rows (signups + signins) ──
+// India map counts ALL rows (signups + signins)
 function getIndiaStateData(rows){
   const map={};
   rows.forEach(r=>{ if(!r.state||!r.isIndia) return; map[r.state]=(map[r.state]||0)+1; });
   return map;
 }
 
-// ── CHANGE 3: FMGE/World map now counts ALL rows (signups + signins) ──
+// FMGE/World map counts ALL rows (signups + signins)
 function getFmgeCountryData(rows){
   const map={};
   rows.forEach(r=>{ if(!r.state||r.isIndia) return; map[r.state]=(map[r.state]||0)+1; });
@@ -514,49 +739,69 @@ function switchMapTab(tab){
   const bi=document.getElementById('btnMapIndia'), bf=document.getElementById('btnMapFmge');
   if(bi) bi.className='map-tab'+(tab==='india'?' active-india':'');
   if(bf) bf.className='map-tab'+(tab==='fmge'?' active-fmge':'');
+  const tabs=document.getElementById('mapTabs'); if(tabs) tabs.classList.toggle('on-fmge',tab==='fmge');
   if(tab==='india') loadAndRenderIndiaMap(getIndiaStateData(lastMapRows));
   else              loadAndRenderWorldMap(getFmgeCountryData(lastMapRows));
 }
 
 // ── INDIA MAP ──
+/** Minimal TopoJSON → GeoJSON decoder (quantized, delta-encoded arcs). Avoids an extra library. */
+function topoToGeo(topo){
+  const [sx,sy]=topo.transform.scale, [tx,ty]=topo.transform.translate;
+  const arcs=topo.arcs.map(arc=>{ let x=0,y=0; return arc.map(([dx,dy])=>{ x+=dx; y+=dy; return [x*sx+tx, y*sy+ty]; }); });
+  const arcPts=i=> i<0 ? arcs[~i].slice().reverse() : arcs[i];
+  const ring=ids=>{ const pts=[]; ids.forEach((id,k)=>{ const a=arcPts(id); pts.push(...(k?a.slice(1):a)); }); return pts; };
+  const obj=Object.values(topo.objects)[0];
+  return { type:'FeatureCollection', features:obj.geometries.map(g=>({
+    type:'Feature', properties:g.properties||{},
+    geometry:{ type:g.type, coordinates: g.type==='Polygon' ? g.arcs.map(ring) : g.arcs.map(p=>p.map(ring)) }
+  }))};
+}
+// The official map shows the merged UT "Dadra and Nagar Haveli and Daman and Diu";
+// rows recorded under the old "Daman & Diu" name are folded into that polygon.
+const SHORT_LABEL={ 'Jammu & Kashmir':'J & K','Andaman & Nicobar Islands':'A & N Islands','Dadra & Nagar Haveli':'DNH & DD' };
+const MAP_MERGED_UT={ 'Dadra & Nagar Haveli':['Dadra & Nagar Haveli','Daman & Diu'] };
+
 async function loadAndRenderIndiaMap(stateData){
   const area=document.getElementById('mapSvgArea'); if(!area) return;
-  area.innerHTML='<div class="map-loading"><div class="map-spinner"></div>Loading India map…</div>';
   try{
-    if(!indiaGeoJSON){ const r=await fetch('https://raw.githubusercontent.com/geohacker/india/master/state/india_telengana.geojson'); indiaGeoJSON=await r.json(); }
+    if(!indiaGeoJSON) indiaGeoJSON=topoToGeo(JSON.parse(document.getElementById('indiaTopo').textContent));
     renderIndiaMap(stateData,area);
-  } catch(e){ area.innerHTML='<div class="map-no-data">Could not load India map.</div>'; }
+  } catch(e){ console.error(e); area.innerHTML='<div class="map-no-data">Could not load India map.</div>'; }
 }
 
 function renderIndiaMap(stateData,container){
   const sorted=Object.entries(stateData).sort((a,b)=>b[1]-a[1]);
   const maxVal=sorted.length?sorted[0][1]:1, minVal=sorted.length?sorted[sorted.length-1][1]:0;
-  const colorScale=d3.scaleSequential().domain([0,maxVal]).interpolator(d3.interpolate('#dbeafe','#1d4ed8'));
-  const noDataColor='#f1f5f9';
+  const RAMP=['#F3E2C7','#D9B48E','#B07A62','#8E2A35','#5E0B19'];
+  const colorScale=d3.scaleSequentialSqrt().domain([0,maxVal]).interpolator(d3.interpolateRgbBasis(RAMP));
+  const noDataColor='#EFE5D3';
 
-  let nameProp='NAME_1';
-  if(indiaGeoJSON.features?.length){
-    const p=indiaGeoJSON.features[0].properties;
-    if(p.ST_NM) nameProp='ST_NM';
-    else if(p.NAME_1) nameProp='NAME_1';
-    else if(p.name) nameProp='name';
-    else if(p.NAME) nameProp='NAME';
-    else nameProp=Object.keys(p)[0];
-  }
-  function geoSName(f){ return normalizeState(f.properties[nameProp]||'')||(f.properties[nameProp]||''); }
+  function geoSName(f){ const n=f.properties.name||''; return normalizeState(n)||n; }
+  const countFor=s=> (MAP_MERGED_UT[s]||[s]).reduce((t,k)=>t+(stateData[k]||0),0);
 
-  const W=480,H=520,NS='http://www.w3.org/2000/svg';
-  const proj=d3.geoMercator().fitSize([W,H],indiaGeoJSON);
+  const W=480,H=560,NS='http://www.w3.org/2000/svg';
+  const proj=d3.geoMercator().fitExtent([[6,6],[W-6,H-6]],indiaGeoJSON);
   const path=d3.geoPath().projection(proj);
   const tip=document.getElementById('mapTooltip');
   const svg=document.createElementNS(NS,'svg');
   svg.setAttribute('id','indiaMapSvg'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.setAttribute('role','img'); svg.setAttribute('aria-label','Map of India showing events by state');
+  if(firstIndiaPaint && !REDUCED_MOTION) svg.classList.add('animate');
+  firstIndiaPaint=false;
 
-  indiaGeoJSON.features.forEach(feature=>{
-    const sName=geoSName(feature), count=stateData[sName]||0;
+  // soft drop-shadow under the whole country
+  svg.innerHTML=`<defs><filter id="indiaShadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#4A0814" flood-opacity=".18"/></filter></defs>`;
+  const land=document.createElementNS(NS,'g'); land.setAttribute('filter','url(#indiaShadow)'); svg.appendChild(land);
+  const labels=document.createElementNS(NS,'g'); labels.setAttribute('class','lbl');
+
+  indiaGeoJSON.features.forEach((feature,idx)=>{
+    const sName=geoSName(feature), count=countFor(sName);
     const pathEl=document.createElementNS(NS,'path');
     pathEl.setAttribute('d',path(feature)||'');
     pathEl.setAttribute('fill',count>0?colorScale(count):noDataColor);
+    pathEl.dataset.state=sName;
+    pathEl.style.setProperty('--i',idx);
     pathEl.addEventListener('mousemove',e=>{
       tip.className='map-tooltip'; tip.style.display='block';
       tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-10)+'px';
@@ -564,54 +809,67 @@ function renderIndiaMap(stateData,container){
       document.getElementById('ttCount').textContent=count>0?`${count.toLocaleString()} events`:'No data';
     });
     pathEl.addEventListener('mouseleave',()=>{ tip.style.display='none'; });
-    svg.appendChild(pathEl);
+    land.appendChild(pathEl);
 
-    // Labels
-    const centroid=path.centroid(feature);
-    if(centroid&&!isNaN(centroid[0])&&!isNaN(centroid[1])){
-      const g=document.createElementNS(NS,'g'); g.style.pointerEvents='none';
+    // Labels only where the state is big enough to hold them legibly; tooltips cover the rest
+    const centroid=path.centroid(feature), areaPx=path.area(feature);
+    if(areaPx>260 && centroid&&!isNaN(centroid[0])&&!isNaN(centroid[1])){
       const words=sName.split(' ');
-      const label=words.length>2?words.slice(0,2).join(' '):sName;
-      const isDark=count>maxVal*0.45;
+      const label=SHORT_LABEL[sName]||(words.length>2?words.slice(0,2).join(' '):sName);
+      const isDark=count>maxVal*0.3;
       const t1=document.createElementNS(NS,'text');
-      t1.setAttribute('x',centroid[0]); t1.setAttribute('y',centroid[1]-3);
-      t1.setAttribute('text-anchor','middle'); t1.setAttribute('font-size','6'); t1.setAttribute('font-weight','700');
-      t1.setAttribute('fill',isDark?'#fff':'#1e3a5f');
-      t1.setAttribute('paint-order','stroke'); t1.setAttribute('stroke',isDark?'rgba(0,0,0,0.25)':'rgba(255,255,255,0.85)');
+      t1.setAttribute('x',centroid[0]); t1.setAttribute('y',centroid[1]-(count>0?3:0));
+      t1.setAttribute('text-anchor','middle'); t1.setAttribute('font-size','6.2'); t1.setAttribute('font-weight','700');
+      t1.setAttribute('font-family','Plus Jakarta Sans, sans-serif');
+      t1.setAttribute('fill',isDark?'#FFF8E7':'#3B2621');
+      t1.setAttribute('paint-order','stroke'); t1.setAttribute('stroke',isDark?'rgba(74,8,20,0.35)':'rgba(255,248,231,0.85)');
       t1.setAttribute('stroke-width','2'); t1.setAttribute('stroke-linejoin','round');
-      t1.textContent=label; g.appendChild(t1);
+      t1.textContent=label; labels.appendChild(t1);
       if(count>0){
         const t2=document.createElementNS(NS,'text');
         t2.setAttribute('x',centroid[0]); t2.setAttribute('y',centroid[1]+6);
-        t2.setAttribute('text-anchor','middle'); t2.setAttribute('font-size','5.5'); t2.setAttribute('font-weight','600');
-        t2.setAttribute('fill',isDark?'rgba(255,255,255,0.9)':'#2563eb');
-        t2.setAttribute('paint-order','stroke'); t2.setAttribute('stroke',isDark?'rgba(0,0,0,0.2)':'rgba(255,255,255,0.9)');
+        t2.setAttribute('text-anchor','middle'); t2.setAttribute('font-size','5.8'); t2.setAttribute('font-weight','700');
+        t2.setAttribute('font-family','Plus Jakarta Sans, sans-serif');
+        t2.setAttribute('fill',isDark?'#F3E2C7':'#6D0F1F');
+        t2.setAttribute('paint-order','stroke'); t2.setAttribute('stroke',isDark?'rgba(74,8,20,0.3)':'rgba(255,248,231,0.9)');
         t2.setAttribute('stroke-width','2'); t2.setAttribute('stroke-linejoin','round');
-        t2.textContent=count.toLocaleString(); g.appendChild(t2);
+        t2.textContent=count.toLocaleString(); labels.appendChild(t2);
       }
-      svg.appendChild(g);
     }
   });
+  svg.appendChild(labels);
 
   const listItems=sorted.slice(0,36).map(([s,c],i)=>`
-    <div class="state-row"><div class="state-row-left">
-      <span class="state-rank">${i+1}</span>
-      <span class="state-dot" style="background:${colorScale(c)}"></span>
-      <span class="state-name">${s}</span>
-    </div><span class="state-count">${c.toLocaleString()}</span></div>`).join('');
+    <div class="state-row" data-state="${escapeHtml(s)}" style="--i:${i}">
+      <span class="bar" style="width:${(c/maxVal*100).toFixed(1)}%"></span>
+      <div class="state-row-left">
+        <span class="state-rank">${i+1}</span>
+        <span class="state-dot" style="background:${colorScale(c)}"></span>
+        <span class="state-name">${escapeHtml(s)}</span>
+      </div><span class="state-count">${c.toLocaleString()}</span></div>`).join('');
 
   container.innerHTML=`
     <div class="map-container">
-      <div id="mapSvgWrapper"></div>
+      <div><div id="mapSvgWrapper"></div><div class="map-note">State boundaries as per the official map of India</div></div>
       <div class="map-legend-panel">
-        <div class="map-legend-title">🇮🇳 Events by State</div>
-        <div class="map-color-scale" style="background:linear-gradient(to right,#dbeafe,#1d4ed8)"></div>
+        <div class="map-legend-title">Events by State</div>
+        <div class="map-color-scale" style="background:linear-gradient(to right,${RAMP.join(',')})"></div>
         <div class="map-scale-labels"><span>${minVal.toLocaleString()}</span><span>${Math.round(maxVal/2).toLocaleString()}</span><span>${maxVal.toLocaleString()}</span></div>
         <div class="state-list">${listItems||'<div class="map-no-data">No state data</div>'}</div>
       </div>
     </div>`;
   document.getElementById('mapSvgWrapper').appendChild(svg);
+
+  // list ⇄ map cross-highlighting
+  container.querySelectorAll('.state-row').forEach(row=>{
+    const target=[...svg.querySelectorAll('path')].filter(p=>{
+      const s=p.dataset.state; return s===row.dataset.state || (MAP_MERGED_UT[s]||[]).includes(row.dataset.state);
+    });
+    row.addEventListener('mouseenter',()=>target.forEach(p=>{ p.classList.add('hl'); p.parentNode.appendChild(p); }));
+    row.addEventListener('mouseleave',()=>target.forEach(p=>p.classList.remove('hl')));
+  });
 }
+let firstIndiaPaint=true;
 
 // ── WORLD MAP ──
 async function loadAndRenderWorldMap(countryData){
@@ -628,9 +886,10 @@ function renderWorldMap(countryData,container){
   const maxVal=sorted.length?sorted[0][1]:1;
   const top1Name=sorted.length?sorted[0][0]:'';
 
-  const colorScale=d3.scaleSequential().domain([0,maxVal])
-    .interpolator(t=>t===0?'#1e2130':d3.interpolateRgb('#3d1515','#ff2222')(t));
-  const noDataColor='#252a3a';
+  // Normalised 0..1 scale (callers pass count/maxVal)
+  const ramp=d3.interpolateRgbBasis(['#4A1A1F','#7A1D2C','#A8394A','#C8A27C','#F3DDBB']);
+  const colorScale=t=>ramp(Math.sqrt(Math.max(0,Math.min(1,t))));
+  const noDataColor='#33241F';
 
   const dataLookup={};
   Object.keys(countryData).forEach(k=>{ dataLookup[k.toLowerCase()]=k; });
@@ -658,17 +917,18 @@ function renderWorldMap(countryData,container){
   const svg=document.createElementNS(NS,'svg');
   svg.setAttribute('class','world-map-svg');
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  svg.style.borderRadius='12px';
   svg.style.display='block';
 
   const bg=document.createElementNS(NS,'rect');
   bg.setAttribute('width',W); bg.setAttribute('height',H);
-  bg.setAttribute('fill','#141824');
-  bg.setAttribute('rx','12');
+  bg.setAttribute('fill','url(#oceanGrad)');
   svg.appendChild(bg);
 
   const defs=document.createElementNS(NS,'defs');
   defs.innerHTML=`
+    <radialGradient id="oceanGrad" cx="45%" cy="45%" r="75%">
+      <stop offset="0%" stop-color="#2E1B18"/><stop offset="100%" stop-color="#1A0F0D"/>
+    </radialGradient>
     <filter id="glow-strong" x="-40%" y="-40%" width="180%" height="180%">
       <feGaussianBlur stdDeviation="4" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -678,11 +938,17 @@ function renderWorldMap(countryData,container){
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
     <radialGradient id="pulseGrad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ff4444" stop-opacity="0.6"/>
-      <stop offset="100%" stop-color="#ff4444" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#E9C79F" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#E9C79F" stop-opacity="0"/>
     </radialGradient>
   `;
   svg.appendChild(defs);
+
+  // graticule for a cartographic finish
+  const grat=document.createElementNS(NS,'path');
+  grat.setAttribute('d',path(d3.geoGraticule10()));
+  grat.setAttribute('fill','none'); grat.setAttribute('stroke','rgba(200,162,124,0.07)'); grat.setAttribute('stroke-width','0.6');
+  svg.appendChild(grat);
 
   const featuresWithData=[];
 
@@ -697,7 +963,7 @@ function renderWorldMap(countryData,container){
     const pathEl=document.createElementNS(NS,'path');
     pathEl.setAttribute('d',path(feature)||'');
     pathEl.setAttribute('fill',count>0?colorScale(count/maxVal):noDataColor);
-    pathEl.setAttribute('stroke', count>0?'rgba(255,100,100,0.25)':'rgba(255,255,255,0.04)');
+    pathEl.setAttribute('stroke', count>0?'rgba(233,199,159,0.35)':'rgba(255,248,231,0.06)');
     pathEl.setAttribute('stroke-width', isTop5?'0.8':'0.3');
     pathEl.style.cursor='pointer';
     pathEl.style.transition='opacity 0.2s';
@@ -739,7 +1005,8 @@ function renderWorldMap(countryData,container){
       pulse.setAttribute('cx',centroid[0]); pulse.setAttribute('cy',centroid[1]);
       pulse.setAttribute('rx','60'); pulse.setAttribute('ry','30');
       pulse.setAttribute('fill','url(#pulseGrad)');
-      pulse.style.animation='worldPulse 2s ease-out infinite';
+      pulse.style.transformBox='fill-box'; pulse.style.transformOrigin='center';
+      pulse.style.animation='worldPulse 2.4s ease-out infinite';
       g.appendChild(pulse);
     }
 
@@ -747,15 +1014,15 @@ function renderWorldMap(countryData,container){
     pill.setAttribute('x',px); pill.setAttribute('y',py);
     pill.setAttribute('width',pillW); pill.setAttribute('height',pillH);
     pill.setAttribute('rx','11');
-    pill.setAttribute('fill', isTop1?'rgba(220,20,20,0.92)':'rgba(30,10,10,0.78)');
-    pill.setAttribute('stroke', isTop1?'#ff6666':'rgba(255,100,100,0.5)');
+    pill.setAttribute('fill', isTop1?'rgba(109,15,31,0.95)':'rgba(42,24,21,0.85)');
+    pill.setAttribute('stroke', isTop1?'#E9C79F':'rgba(200,162,124,0.5)');
     pill.setAttribute('stroke-width','0.8');
     g.appendChild(pill);
 
     const dot=document.createElementNS(NS,'circle');
     dot.setAttribute('cx',px+10); dot.setAttribute('cy',centroid[1]);
     dot.setAttribute('r','3.5');
-    dot.setAttribute('fill', isTop1?'#fff':'#ff8888');
+    dot.setAttribute('fill', isTop1?'#FFF8E7':'#C8A27C');
     g.appendChild(dot);
 
     const t1=document.createElementNS(NS,'text');
@@ -764,7 +1031,8 @@ function renderWorldMap(countryData,container){
     t1.setAttribute('dominant-baseline','middle');
     t1.setAttribute('font-size','7.5');
     t1.setAttribute('font-weight','700');
-    t1.setAttribute('fill','#fff');
+    t1.setAttribute('font-family','Plus Jakarta Sans, sans-serif');
+    t1.setAttribute('fill','#FFF8E7');
     t1.textContent=label;
     g.appendChild(t1);
 
@@ -772,7 +1040,7 @@ function renderWorldMap(countryData,container){
     const div=document.createElementNS(NS,'line');
     div.setAttribute('x1',px+20+nameW); div.setAttribute('y1',py+4);
     div.setAttribute('x2',px+20+nameW); div.setAttribute('y2',py+pillH-4);
-    div.setAttribute('stroke','rgba(255,150,150,0.4)'); div.setAttribute('stroke-width','0.8');
+    div.setAttribute('stroke','rgba(233,199,159,0.4)'); div.setAttribute('stroke-width','0.8');
     g.appendChild(div);
 
     const t2=document.createElementNS(NS,'text');
@@ -781,7 +1049,8 @@ function renderWorldMap(countryData,container){
     t2.setAttribute('dominant-baseline','middle');
     t2.setAttribute('font-size','7');
     t2.setAttribute('font-weight','600');
-    t2.setAttribute('fill', isTop1?'#ffd0d0':'#ffaaaa');
+    t2.setAttribute('font-family','Plus Jakarta Sans, sans-serif');
+    t2.setAttribute('fill', isTop1?'#F3DDBB':'#C8A27C');
     t2.textContent=countStr;
     g.appendChild(t2);
 
@@ -796,28 +1065,28 @@ function renderWorldMap(countryData,container){
   }
 
   const listItems=sorted.slice(0,30).map(([c,n],i)=>{
-    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:#1e2130;border:1px solid rgba(255,100,100,0.12);transition:background 0.15s;" onmouseenter="this.style.background='#2a1a1a'" onmouseleave="this.style.background='#1e2130'">
-      <span style="font-size:10px;color:#666;width:16px;text-align:right;flex-shrink:0">${i+1}</span>
-      <span style="width:28px;height:4px;border-radius:2px;background:${colorScale((n/maxVal))};flex-shrink:0;box-shadow:0 0 4px ${colorScale(n/maxVal)}88"></span>
-      <span style="font-size:12px;color:#e2e8f0;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c}</span>
-      <span style="font-size:12px;color:#ff8888;font-weight:700">${n.toLocaleString()}</span>
+    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#2A1A17;border:1px solid rgba(200,162,124,0.14);transition:background 0.2s, transform .2s;animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:${i*25}ms" onmouseenter="this.style.background='#3A1F1E';this.style.transform='translateY(-1px)'" onmouseleave="this.style.background='#2A1A17';this.style.transform='none'">
+      <span style="font-size:10px;color:#8A7266;width:16px;text-align:right;flex-shrink:0;font-weight:600">${i+1}</span>
+      <span style="width:28px;height:4px;border-radius:2px;background:${colorScale(n/maxVal)};flex-shrink:0;box-shadow:0 0 6px ${colorScale(n/maxVal)}88"></span>
+      <span style="font-size:12px;color:#F3E2C7;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(c)}</span>
+      <span style="font-size:12px;color:#E9C79F;font-weight:700;font-variant-numeric:tabular-nums">${n.toLocaleString()}</span>
     </div>`;
   }).join('');
 
   container.innerHTML=`
-    <div style="background:#141824;border-radius:16px;overflow:hidden;border:1px solid rgba(255,100,100,0.15);">
+    <div style="background:#1A0F0D;border-radius:18px;overflow:hidden;border:1px solid rgba(200,162,124,0.18);box-shadow:0 18px 50px rgba(42,24,21,.25)">
       <div id="mapSvgWrapper"></div>
-      <div style="padding:16px 20px 20px;border-top:1px solid rgba(255,100,100,0.1);">
+      <div style="padding:16px 20px 20px;border-top:1px solid rgba(200,162,124,0.12);">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-          <span style="font-size:12px;font-weight:700;color:#ff8888;letter-spacing:0.5px;text-transform:uppercase;">🌍 FMGE events by country</span>
+          <span style="font-size:11px;font-weight:700;color:#C8A27C;letter-spacing:.14em;text-transform:uppercase;">FMGE events by country</span>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-size:11px;color:#555">1</span>
-            <div style="width:160px;height:6px;border-radius:3px;background:linear-gradient(to right,#3d1515,#ff2222);box-shadow:0 0 8px #ff222244"></div>
-            <span style="font-size:11px;color:#ff8888;font-weight:600">${maxVal.toLocaleString()}</span>
+            <span style="font-size:11px;color:#8A7266">1</span>
+            <div style="width:160px;height:6px;border-radius:3px;background:linear-gradient(to right,#4A1A1F,#7A1D2C,#A8394A,#C8A27C,#F3DDBB);box-shadow:0 0 10px rgba(200,162,124,.25)"></div>
+            <span style="font-size:11px;color:#E9C79F;font-weight:600">${maxVal.toLocaleString()}</span>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;">
-          ${listItems||'<div style="color:#555;font-size:12px;padding:8px">No data</div>'}
+          ${listItems||'<div style="color:#8A7266;font-size:12px;padding:8px">No data</div>'}
         </div>
       </div>
     </div>`;
@@ -826,9 +1095,25 @@ function renderWorldMap(countryData,container){
 
 // ── CHARTS ──
 function destroyChart(id){ if(chartInstances[id]){chartInstances[id].destroy();delete chartInstances[id];} }
-const BLUE='#2563EB',GREEN='#10b981';
-const BLUEF='rgba(37,99,235,0.10)',GREENF='rgba(16,185,129,0.08)';
-const GRID='rgba(0,0,0,0.05)',TICK='#94a3b8';
+const SIGNUP_C='#6D0F1F', SIGNIN_C='#B08463';
+const GRID='rgba(122,86,70,0.10)',TICK='#8A7266';
+
+Chart.defaults.font.family="'Plus Jakarta Sans',-apple-system,sans-serif";
+Chart.defaults.color=TICK;
+Object.assign(Chart.defaults.animation,{duration:REDUCED_MOTION?0:1100,easing:'easeOutQuart'});
+Object.assign(Chart.defaults.plugins.tooltip,{backgroundColor:'rgba(42,24,21,0.94)',titleColor:'#FFF8E7',bodyColor:'#F3E2C7',borderColor:'rgba(200,162,124,.3)',borderWidth:1,padding:12,cornerRadius:10,titleFont:{weight:'700',size:12},bodyFont:{size:12},boxPadding:4,usePointStyle:true});
+
+/** Vertical gradient fill computed against the live chart area (re-evaluated on resize). */
+function areaGradient(hex,a0,a1){
+  return ctx=>{
+    const {chart}=ctx, {ctx:c,chartArea}=chart;
+    if(!chartArea) return 'transparent';
+    const g=c.createLinearGradient(0,chartArea.top,0,chartArea.bottom);
+    const [r,gg,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+    g.addColorStop(0,`rgba(${r},${gg},${b},${a0})`); g.addColorStop(1,`rgba(${r},${gg},${b},${a1})`);
+    return g;
+  };
+}
 
 function labelPlugin(){
   return{ id:'topLabels', afterDatasetsDraw(chart){
@@ -839,13 +1124,20 @@ function labelPlugin(){
       meta.data.forEach((el,i)=>{
         const v=ds.data[i]; if(!v) return;
         const pos=el.tooltipPosition();
-        ctx.save(); ctx.font='600 10px -apple-system,sans-serif';
-        ctx.fillStyle=ds.borderColor||'#555'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+        ctx.save(); ctx.font="700 10px 'Plus Jakarta Sans',-apple-system,sans-serif";
+        ctx.fillStyle=ds.labelColor||ds.borderColor||'#555'; ctx.textAlign='center'; ctx.textBaseline='bottom';
         ctx.fillText(v.toLocaleString(),pos.x,pos.y-5); ctx.restore();
       });
     });
   }};
 }
+
+const ICONS={
+  signup:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>',
+  signin:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>',
+  total:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg>',
+  avg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+};
 
 function renderDashboard(){
   updateMonthFilter(); updateActiveTags();
@@ -857,93 +1149,107 @@ function renderDashboard(){
   const total=totalSU+totalSI, ratio=total?Math.round(totalSU/total*100):0;
   const showSignup=typeFilter!=='signin', showSignin=typeFilter!=='signup';
   const pLabel=view==='daily'?'day':view==='weekly'?'week':'month';
+  const avg=periods?Math.round(total/periods):0;
 
-  // ── CHANGE 4: label wording reflects the active type filter ──
+  // label wording reflects the active type filter
   const geoLabel = typeFilter==='signup' ? 'Sign Ups only'
                  : typeFilter==='signin' ? 'Sign Ins only'
                  : 'Sign Ups + Sign Ins';
-  const admLabel = typeFilter==='signup' ? 'Sign Ups only'
-                 : typeFilter==='signin' ? 'Sign Ins only'
-                 : 'Sign Ups + Sign Ins';
+  const admLabel = geoLabel;
 
-  document.getElementById('appContent').innerHTML=`
+  const app=document.getElementById('appContent');
+  app.className=firstPaint?'intro':'refresh';
+  app.innerHTML=`
     <div class="metrics">
-      <div class="metric-card blue" style="opacity:${typeFilter==='signin'?'0.25':'1'}">
-        <div class="m-label">Sign Ups</div><div class="m-value">${totalSU.toLocaleString()}</div><div class="m-sub">${ratio}% of total</div>
+      <div class="metric-card blue reveal ${typeFilter==='signin'?'dim':''}" style="--i:0">
+        <div class="m-top"><div class="m-label">Sign Ups</div><div class="m-ico">${ICONS.signup}</div></div>
+        <div class="m-value" id="mvSU">0</div><div class="m-sub">${ratio}% of total</div>
       </div>
-      <div class="metric-card green" style="opacity:${typeFilter==='signup'?'0.25':'1'}">
-        <div class="m-label">Sign Ins</div><div class="m-value">${totalSI.toLocaleString()}</div><div class="m-sub">${100-ratio}% of total</div>
+      <div class="metric-card green reveal ${typeFilter==='signup'?'dim':''}" style="--i:1">
+        <div class="m-top"><div class="m-label">Sign Ins</div><div class="m-ico">${ICONS.signin}</div></div>
+        <div class="m-value" id="mvSI">0</div><div class="m-sub">${100-ratio}% of total</div>
       </div>
-      <div class="metric-card amber">
-        <div class="m-label">Total Counts</div><div class="m-value">${total.toLocaleString()}</div><div class="m-sub">${periods} ${pLabel}s</div>
+      <div class="metric-card amber reveal" style="--i:2">
+        <div class="m-top"><div class="m-label">Total Counts</div><div class="m-ico">${ICONS.total}</div></div>
+        <div class="m-value" id="mvTot">0</div><div class="m-sub">${periods} ${pLabel}s</div>
       </div>
-      <div class="metric-card slate">
-        <div class="m-label">Avg / ${pLabel.charAt(0).toUpperCase()+pLabel.slice(1)}</div>
-        <div class="m-value">${periods?Math.round(total/periods).toLocaleString():0}</div><div class="m-sub">events per ${pLabel}</div>
+      <div class="metric-card slate reveal" style="--i:3">
+        <div class="m-top"><div class="m-label">Avg / ${pLabel.charAt(0).toUpperCase()+pLabel.slice(1)}</div><div class="m-ico">${ICONS.avg}</div></div>
+        <div class="m-value" id="mvAvg">0</div><div class="m-sub">events per ${pLabel}</div>
       </div>
     </div>
     <div class="charts-grid">
-      <div class="chart-card full">
-        <div class="chart-header"><div class="chart-title">Sign Ups vs Sign Ins — trend over time</div><div class="chart-sub">${view.charAt(0).toUpperCase()+view.slice(1)} view · smooth line</div></div>
-        <div class="legend">
-          ${showSignup?`<div class="legend-item"><div class="legend-sq" style="background:${BLUE}"></div>Sign Ups</div>`:''}
-          ${showSignin?`<div class="legend-item"><div class="legend-sq" style="background:${GREEN}"></div>Sign Ins</div>`:''}
+      <div class="chart-card full reveal" style="--i:4">
+        <div class="chart-header"><div><div class="chart-title">Sign Ups vs Sign Ins — trend over time</div><div class="chart-sub">${view.charAt(0).toUpperCase()+view.slice(1)} view · smooth line</div></div>
+          <div class="legend">
+            ${showSignup?`<div class="legend-item"><div class="legend-sq" style="background:${SIGNUP_C}"></div>Sign Ups</div>`:''}
+            ${showSignin?`<div class="legend-item"><div class="legend-sq" style="background:${SIGNIN_C}"></div>Sign Ins</div>`:''}
+          </div>
         </div>
         <div style="position:relative;height:300px"><canvas id="cLine"></canvas></div>
       </div>
-      <div class="chart-card full">
+      <div class="chart-card full reveal" style="--i:5">
         <div class="chart-header">
-          <div class="chart-title">Year of Admission — Distribution</div>
-          <div class="chart-sub">${admLabel} · Breakdown by admission year</div>
+          <div><div class="chart-title">Year of Admission — Distribution</div>
+          <div class="chart-sub">${admLabel} · Breakdown by admission year</div></div>
         </div>
         <div style="position:relative;height:280px"><canvas id="cYearAdmission"></canvas></div>
       </div>
-      <div class="chart-card full">
+      <div class="chart-card full reveal" style="--i:6">
         <div class="chart-header">
-          <div class="chart-title">Events by Geography</div>
-          <div class="chart-sub">${geoLabel} · Jan 2025 onwards · Hover to see counts</div>
+          <div><div class="chart-title">Events by Geography</div>
+          <div class="chart-sub">${geoLabel} · Jan 2025 onwards · Hover to see counts</div></div>
         </div>
-        <div class="map-tabs">
-          <button id="btnMapIndia" class="map-tab ${activeMapTab==='india'?'active-india':''}" onclick="switchMapTab('india')">🇮🇳 India</button>
-          <button id="btnMapFmge"  class="map-tab ${activeMapTab==='fmge'?'active-fmge':''}"  onclick="switchMapTab('fmge')">🌍 FMGE</button>
+        <div class="map-tabs ${activeMapTab==='fmge'?'on-fmge':''}" id="mapTabs" role="tablist">
+          <button id="btnMapIndia" role="tab" class="map-tab ${activeMapTab==='india'?'active-india':''}" onclick="switchMapTab('india')">India</button>
+          <button id="btnMapFmge" role="tab" class="map-tab ${activeMapTab==='fmge'?'active-fmge':''}" onclick="switchMapTab('fmge')">FMGE</button>
         </div>
         <div id="mapSvgArea" style="min-height:200px"></div>
       </div>
     </div>`;
+
+  countUp(document.getElementById('mvSU'),'su',totalSU);
+  countUp(document.getElementById('mvSI'),'si',totalSI);
+  countUp(document.getElementById('mvTot'),'tot',total);
+  countUp(document.getElementById('mvAvg'),'avg',avg);
 
   // Line chart
   const pointR=labels.length>40?2:labels.length>20?3:4;
   const tX={color:TICK,font:{size:11},maxRotation:45,autoSkip:true,maxTicksLimit:Math.min(labels.length,16)};
   const tY={color:TICK,font:{size:11}};
   const lineDS=[];
-  if(showSignup) lineDS.push({label:'Sign Ups',data:signups,borderColor:BLUE,backgroundColor:BLUEF,borderWidth:2.5,tension:0.45,fill:true,pointBackgroundColor:BLUE,pointRadius:pointR,pointHoverRadius:6});
-  if(showSignin) lineDS.push({label:'Sign Ins',data:signins,borderColor:GREEN,backgroundColor:GREENF,borderWidth:2.5,tension:0.45,fill:true,pointBackgroundColor:GREEN,pointRadius:pointR,pointHoverRadius:6});
+  if(showSignup) lineDS.push({label:'Sign Ups',data:signups,borderColor:SIGNUP_C,backgroundColor:areaGradient(SIGNUP_C,.22,0),borderWidth:2.5,tension:0.45,fill:true,pointBackgroundColor:'#FFF8E7',pointBorderColor:SIGNUP_C,pointBorderWidth:2,pointRadius:pointR,pointHoverRadius:7,pointHoverBackgroundColor:SIGNUP_C});
+  if(showSignin) lineDS.push({label:'Sign Ins',data:signins,borderColor:SIGNIN_C,labelColor:'#7A5646',backgroundColor:areaGradient(SIGNIN_C,.28,0),borderWidth:2.5,tension:0.45,fill:true,pointBackgroundColor:'#FFF8E7',pointBorderColor:SIGNIN_C,pointBorderWidth:2,pointRadius:pointR,pointHoverRadius:7,pointHoverBackgroundColor:SIGNIN_C});
   destroyChart('line');
   chartInstances['line']=new Chart(document.getElementById('cLine'),{
     type:'line',plugins:[labelPlugin()],data:{labels,datasets:lineDS},
     options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,padding:10,cornerRadius:8}},
-      scales:{x:{grid:{color:GRID},ticks:tX},y:{grid:{color:GRID},ticks:tY,beginAtZero:true}}}
+      interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+      scales:{x:{grid:{display:false},border:{color:'rgba(122,86,70,.2)'},ticks:tX},y:{grid:{color:GRID},border:{display:false},ticks:tY,beginAtZero:true}}}
   });
 
-  // Year of admission
+  // Year of admission — palette sampled along burgundy → mocha → latte
   const yadData=getYearAdmissionData(filtered);
-  const pal=['rgba(37,99,235,0.85)','rgba(16,185,129,0.85)','rgba(59,130,246,0.85)','rgba(139,92,246,0.85)','rgba(236,72,153,0.85)','rgba(245,158,11,0.85)','rgba(34,197,94,0.85)','rgba(8,145,178,0.85)','rgba(168,85,247,0.85)','rgba(219,39,119,0.85)','rgba(75,192,192,0.85)','rgba(255,99,132,0.85)','rgba(54,162,235,0.85)','rgba(153,102,255,0.85)','rgba(201,203,207,0.85)'];
-  const yC=yadData.labels.map((_,i)=>pal[i%pal.length]);
-  const yB=yC.map(c=>c.replace('0.85','1'));
+  const n=Math.max(yadData.labels.length,2);
+  const yRamp=d3.interpolateRgbBasis(['#5E0B19','#8E2A35','#B07A62','#C8A27C','#7A5646']);
+  const yC=yadData.labels.map((l,i)=> l==='Unknown' ? 'rgba(138,114,102,0.45)' : d3.color(yRamp(i/(n-1))).copy({opacity:.9}).formatRgb());
+  const yB=yC.map(c=>d3.color(c).darker(.4).copy({opacity:1}).formatRgb());
   destroyChart('yearAdmission');
   chartInstances['yearAdmission']=new Chart(document.getElementById('cYearAdmission'),{
     type:'bar',plugins:[labelPlugin()],
-    data:{labels:yadData.labels,datasets:[{label:'Events',data:yadData.data,backgroundColor:yC,borderColor:yB,borderWidth:1.5,borderRadius:5,borderSkipped:false}]},
+    data:{labels:yadData.labels,datasets:[{label:'Events',data:yadData.data,backgroundColor:yC,borderColor:yB,labelColor:'#6D0F1F',borderWidth:1.5,borderRadius:8,borderSkipped:false,hoverBackgroundColor:yB,maxBarThickness:64}]},
     options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{padding:10,cornerRadius:8,backgroundColor:'rgba(0,0,0,0.85)',titleFont:{size:12,weight:'bold'},bodyFont:{size:11}}},
-      scales:{x:{grid:{display:false},ticks:{color:TICK,font:{size:11},maxRotation:45,autoSkip:false}},y:{grid:{color:GRID},ticks:{color:TICK,font:{size:11},beginAtZero:true}}}}
+      animation:{duration:REDUCED_MOTION?0:1000,easing:'easeOutQuart',delay:c=>!REDUCED_MOTION&&c.type==='data'&&c.mode==='default'?c.dataIndex*60:0},
+      plugins:{legend:{display:false},tooltip:{}},
+      scales:{x:{grid:{display:false},border:{color:'rgba(122,86,70,.2)'},ticks:{color:TICK,font:{size:11},maxRotation:45,autoSkip:false}},y:{grid:{color:GRID},border:{display:false},ticks:{color:TICK,font:{size:11}},beginAtZero:true}}}
   });
 
-  // ── CHANGE 5: map uses all filtered rows (no isSignup filter) ──
+  // map uses all filtered rows
   lastMapRows=filtered;
   if(activeMapTab==='india') loadAndRenderIndiaMap(getIndiaStateData(lastMapRows));
   else                       loadAndRenderWorldMap(getFmgeCountryData(lastMapRows));
+  firstPaint=false;
 }
 
 function attachListeners(){
