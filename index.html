@@ -190,8 +190,61 @@
   .filter-tag button { background:rgba(255,255,255,.22); border:none; cursor:pointer; color:#fff; font-size:13px; line-height:1; width:18px; height:18px; border-radius:50%; display:grid; place-items:center; transition:background .2s; }
   .filter-tag button:hover { background:rgba(255,255,255,.45); }
 
-  .intro .reveal { animation:fadeUp .75s var(--ease) both; animation-delay:calc(var(--i,0) * 70ms + 120ms); }
-  .refresh .reveal { animation:softFade .4s ease both; }
+  /* scroll reveal — 'backwards' fill so hover transforms still work afterwards */
+  .reveal { opacity:0; }
+  .reveal.in { opacity:1; animation:revealUp .85s var(--ease) backwards; animation-delay:calc(var(--i,0) * 80ms); }
+  @keyframes revealUp { from{opacity:0;transform:translateY(34px) scale(.985)} to{opacity:1;transform:none} }
+  .metric-card.bump { animation:bump .7s var(--ease); }
+  @keyframes bump { 0%{transform:none} 35%{transform:translateY(-4px) scale(1.025);box-shadow:0 18px 40px rgba(44,153,214,.22)} 100%{transform:none} }
+
+  /* click ripple */
+  .btn,.nav-btn,.chip,.map-tab,.quick-btn,.btn-clear,.btn-logout,.btn-google,.state-row,.to-top { position:relative; overflow:hidden; }
+  .ripple { position:absolute; border-radius:50%; pointer-events:none; background:currentColor; opacity:.22; transform:scale(0); animation:ripple .65s cubic-bezier(.2,.6,.3,1) forwards; }
+  @keyframes ripple { to{ transform:scale(1); opacity:0; } }
+
+  /* header scroll progress + back to top */
+  .scroll-progress { position:absolute; left:0; right:0; bottom:-1px; height:2px; background:linear-gradient(90deg,var(--sky),var(--red)); transform-origin:left; transform:scaleX(0); }
+  header { transition:box-shadow .3s, padding .3s var(--ease); }
+  header.scrolled { box-shadow:0 10px 30px rgba(15,23,42,.07); }
+  .to-top { position:fixed; right:24px; bottom:24px; z-index:90; width:46px; height:46px; border-radius:50%; border:none; background:var(--ink); color:#fff; display:grid; place-items:center; cursor:pointer; box-shadow:var(--shadow-md);
+    opacity:0; transform:translateY(18px) scale(.8); pointer-events:none; transition:opacity .4s var(--ease), transform .4s var(--ease), background .2s; }
+  .to-top.show { opacity:1; transform:none; pointer-events:auto; }
+  .to-top:hover { background:var(--sky); }
+
+  /* quick date range — sliding thumb */
+  .page-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .quick { position:relative; display:inline-flex; padding:4px; background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow-sm); max-width:100%; overflow-x:auto; scrollbar-width:none; }
+  .quick::-webkit-scrollbar { display:none; }
+  .quick-thumb { position:absolute; top:4px; bottom:4px; left:0; width:0; border-radius:9px; background:var(--ink); box-shadow:0 6px 14px rgba(11,20,36,.25); opacity:0; transition:transform .5s var(--ease), width .5s var(--ease), opacity .3s; }
+  .quick-btn { z-index:1; border:none; background:transparent; padding:7px 14px; font-size:12.5px; font-weight:500; color:var(--ink-2); border-radius:9px; cursor:pointer; transition:color .35s; white-space:nowrap; }
+  .quick-btn:hover { color:var(--ink); }
+  .quick-btn.active { color:#fff; }
+  #btnDownload { height:40px; }
+
+  /* ▲/▼ vs previous period */
+  .m-delta { display:flex; align-items:center; gap:7px; margin-top:10px; font-size:11.5px; min-height:20px; }
+  .m-delta:empty { display:none; }
+  .delta { display:inline-flex; align-items:center; gap:3px; font-weight:600; padding:2px 8px; border-radius:6px; animation:popIn .5s var(--ease) both; font-variant-numeric:tabular-nums; }
+  .delta.up { color:#0F6E9E; background:var(--sky-soft); }
+  .delta.down { color:var(--red-2); background:var(--red-soft); }
+  .delta.flat { color:var(--ink-2); background:var(--cloud-2); }
+  .delta-lbl { color:var(--muted); font-weight:300; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .metric-card.hero .delta { background:rgba(255,255,255,.22); color:#fff; }
+  .metric-card.hero .delta-lbl { color:rgba(255,255,255,.78); }
+
+  /* click-to-filter map */
+  .map-stage { position:relative; }
+  .map-reset { position:absolute; top:4px; left:4px; z-index:2; display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.92); backdrop-filter:blur(6px); color:var(--ink); font-size:12.5px; font-weight:500; cursor:pointer; box-shadow:var(--shadow-sm); animation:popIn .4s var(--ease) both; }
+  .map-reset:hover { background:var(--sky); color:#fff; border-color:var(--sky); }
+  .map-reset[hidden] { display:none; }
+  #indiaMapSvg path { vector-effect:non-scaling-stroke; }
+  #indiaMapSvg.has-sel path:not(.sel) { opacity:.25; }
+  #indiaMapSvg path.sel { stroke:var(--red); stroke-width:2.2; }
+  #indiaMapSvg.has-sel .lbl text:not(.sel) { opacity:0; }
+  #indiaMapSvg .lbl text { transition:opacity .4s; }
+  .state-row { cursor:pointer; }
+  .state-row.sel { background:var(--red-soft); box-shadow:inset 3px 0 0 var(--red); }
+  .state-row.sel .state-name, .state-row.sel .state-count { color:var(--red-2); }
 
   /* ── metric cards (shared by dashboard + admin) ── */
   .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px; margin-bottom:22px; }
@@ -458,6 +511,7 @@
       </div>
       <button class="btn-logout" onclick="signOut()">Sign out</button>
     </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   </header>
 
   <div class="main">
@@ -466,6 +520,18 @@
       <div class="page-head">
         <div>
           <h1 class="page-title">Sign Ups &amp; <span>Sign Ins</span></h1>
+        </div>
+        <div class="page-actions">
+          <div class="quick" id="quickRange" role="group" aria-label="Quick date range">
+            <span class="quick-thumb" aria-hidden="true"></span>
+            <button class="quick-btn" data-preset="all">All time</button>
+            <button class="quick-btn" data-preset="today">Today</button>
+            <button class="quick-btn" data-preset="week">This week</button>
+            <button class="quick-btn" data-preset="d30">Last 30 days</button>
+            <button class="quick-btn" data-preset="month">This month</button>
+          </div>
+          <button class="btn btn-sm btn-ghost" id="btnDownload" title="Download the filtered data (CSV, opens in Excel)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download</button>
         </div>
       </div>
       <div class="filter-bar">
@@ -537,6 +603,8 @@
   </div>
 </div>
 
+<button class="to-top" id="toTop" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <!-- TOOLTIP -->
@@ -1037,7 +1105,7 @@ function processData(raw){
       week:+week||getWeekNum(dt),
       day:dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'),
       yearOfAdmission:yoa?String(yoa).trim():'Unknown',
-      state, isIndia
+      state, isIndia, raw:r
     });
   });
   populateFilters(); renderDashboard();
@@ -1060,40 +1128,127 @@ function updateMonthFilter(){
   mSel.innerHTML='<option value="all">All months</option>';
   months.forEach(mn=>{const o=document.createElement('option');o.value=mn;o.textContent=MONTHS[mn-1];if(String(mn)===cur)o.selected=true;mSel.appendChild(o);});
 }
-function getFiltered(){
-  const y=document.getElementById('yearSel').value, m=document.getElementById('monthSel').value;
-  const type=document.getElementById('typeSel').value;
-  const from=document.getElementById('dateFrom').value, to=document.getElementById('dateTo').value;
-  const fromDt=from?new Date(from+'T00:00:00'):null, toDt=to?new Date(to+'T23:59:59'):null;
-  return allRows.filter(r=>{
-    if(y!=='all'&&r.year!==+y) return false;
-    if(m!=='all'&&r.month!==+m) return false;
-    if(type==='signup'&&!r.isSignup) return false;
-    if(type==='signin'&&!r.isSignin) return false;
-    if(fromDt&&r.dt<fromDt) return false;
-    if(toDt&&r.dt>toDt) return false;
-    return true;
-  });
+// ── FILTER STATE ──
+// geoFilter / admFilter come from clicking the map or the admission-year chart.
+// A chart never filters itself (map ignores geoFilter, year chart ignores admFilter) so you can
+// still see — and switch between — the alternatives.
+let activePreset=null, geoFilter=null, admFilter=null;
+const PRESET_LABEL={ all:'All time', today:'Today', week:'This week', d30:'Last 30 days', month:'This month' };
+
+const pad2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const startOfDay=d=>{ const x=new Date(d); x.setHours(0,0,0,0); return x; };
+const endOfDay=d=>{ const x=new Date(d); x.setHours(23,59,59,999); return x; };
+const addDays=(d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+const geoMatches=(state,sel)=> state===sel || (MAP_MERGED_UT[sel]||[]).includes(state);
+
+function readFilters(){
+  const v=id=>document.getElementById(id).value;
+  const from=v('dateFrom'), to=v('dateTo');
+  return { y:v('yearSel'), m:v('monthSel'), type:v('typeSel'),
+           fromDt:from?new Date(from+'T00:00:00'):null, toDt:to?new Date(to+'T23:59:59'):null };
 }
+/** opts.window = {from,to} replaces the time filters (used for "vs previous period"). */
+function passes(r,f,opts){
+  if(opts.window){ if(r.dt<opts.window.from||r.dt>opts.window.to) return false; }
+  else {
+    if(f.y!=='all'&&r.year!==+f.y) return false;
+    if(f.m!=='all'&&r.month!==+f.m) return false;
+    if(f.fromDt&&r.dt<f.fromDt) return false;
+    if(f.toDt&&r.dt>f.toDt) return false;
+  }
+  if(f.type==='signup'&&!r.isSignup) return false;
+  if(f.type==='signin'&&!r.isSignin) return false;
+  if(geoFilter&&!opts.ignoreGeo&&!geoMatches(r.state,geoFilter)) return false;
+  if(admFilter&&!opts.ignoreAdm&&r.yearOfAdmission!==admFilter) return false;
+  return true;
+}
+function getFiltered(opts={}){ const f=readFilters(); return allRows.filter(r=>passes(r,f,opts)); }
+
+function presetRange(p){
+  const t=startOfDay(new Date());
+  if(p==='today') return [t,t];
+  if(p==='week')  return [addDays(t,-((t.getDay()+6)%7)),t];          // Monday → today
+  if(p==='d30')   return [addDays(t,-29),t];
+  if(p==='month') return [new Date(t.getFullYear(),t.getMonth(),1),t];
+  return [null,null];
+}
+function setPreset(p){
+  activePreset=p==='all'?null:p;
+  const [a,b]=presetRange(p);
+  document.getElementById('yearSel').value='all';
+  document.getElementById('dateFrom').value=a?ymd(a):'';
+  document.getElementById('dateTo').value=b?ymd(b):'';
+  updateMonthFilter(); document.getElementById('monthSel').value='all';
+  renderDashboard();
+}
+function syncPresetUI(){
+  const f=readFilters(), custom=f.fromDt||f.toDt||f.y!=='all'||f.m!=='all';
+  const key=activePreset||(custom?null:'all');
+  const wrap=document.getElementById('quickRange'), thumb=wrap.querySelector('.quick-thumb');
+  let on=null;
+  wrap.querySelectorAll('.quick-btn').forEach(b=>{ const a=b.dataset.preset===key; b.classList.toggle('active',a); if(a) on=b; });
+  if(on&&on.offsetWidth){ thumb.style.width=on.offsetWidth+'px'; thumb.style.transform=`translateX(${on.offsetLeft}px)`; thumb.style.opacity='1'; }
+  else thumb.style.opacity='0';
+}
+
+/** The window to compare against for the ▲/▼ chips, or null when there is no time filter. */
+function comparisonWindow(){
+  const f=readFilters();
+  if(f.fromDt||f.toDt){
+    const minDt=allRows.reduce((m,r)=>r.dt<m?r.dt:m,new Date());
+    const from=startOfDay(f.fromDt||minDt), to=f.toDt||endOfDay(new Date());
+    if(activePreset==='today') return {from:addDays(from,-1),to:addDays(to,-1),label:'vs yesterday'};
+    if(activePreset==='week')  return {from:addDays(from,-7),to:addDays(to,-7),label:'vs same days last week'};
+    if(activePreset==='month'){
+      const pf=new Date(from.getFullYear(),from.getMonth()-1,1), last=new Date(from.getFullYear(),from.getMonth(),0).getDate();
+      return {from:pf,to:endOfDay(new Date(pf.getFullYear(),pf.getMonth(),Math.min(to.getDate(),last))),label:'vs same days last month'};
+    }
+    const days=Math.round((startOfDay(to)-from)/86400000)+1;
+    return {from:addDays(from,-days),to:endOfDay(addDays(from,-1)),label:`vs previous ${days} day${days>1?'s':''}`};
+  }
+  if(f.y!=='all'&&f.m!=='all'){ const pf=new Date(+f.y,+f.m-2,1); return {from:pf,to:endOfDay(new Date(+f.y,+f.m-1,0)),label:`vs ${MONTHS[pf.getMonth()]} ${pf.getFullYear()}`}; }
+  if(f.y!=='all') return {from:new Date(+f.y-1,0,1),to:endOfDay(new Date(+f.y-1,11,31)),label:`vs ${+f.y-1}`};
+  return null;
+}
+
+function toggleGeo(name){ geoFilter=geoFilter===name?null:name; renderDashboard(); }
+function toggleAdm(label){ admFilter=admFilter===label?null:label; renderDashboard(); }
+
 function clearAllFilters(){
   document.getElementById('yearSel').value='all'; document.getElementById('typeSel').value='all';
   document.getElementById('dateFrom').value=''; document.getElementById('dateTo').value='';
+  activePreset=null; geoFilter=null; admFilter=null;
   updateMonthFilter(); document.getElementById('monthSel').value='all'; renderDashboard();
 }
 function updateActiveTags(){
-  const y=document.getElementById('yearSel').value, m=document.getElementById('monthSel').value;
-  const type=document.getElementById('typeSel').value;
-  const from=document.getElementById('dateFrom').value, to=document.getElementById('dateTo').value;
+  const f=readFilters(), from=document.getElementById('dateFrom').value, to=document.getElementById('dateTo').value;
   const tags=[];
-  if(y!=='all')    tags.push({label:'Year: '+y,             clear:()=>{document.getElementById('yearSel').value='all';updateMonthFilter();renderDashboard();}});
-  if(m!=='all')    tags.push({label:'Month: '+MONTHS[+m-1], clear:()=>{document.getElementById('monthSel').value='all';renderDashboard();}});
-  if(type!=='all') tags.push({label:type==='signup'?'Sign Ups only':'Sign Ins only', clear:()=>{document.getElementById('typeSel').value='all';renderDashboard();}});
-  if(from)         tags.push({label:'From: '+from, clear:()=>{document.getElementById('dateFrom').value='';renderDashboard();}});
-  if(to)           tags.push({label:'To: '+to,     clear:()=>{document.getElementById('dateTo').value='';renderDashboard();}});
+  if(activePreset) tags.push({label:PRESET_LABEL[activePreset], clear:()=>setPreset('all')});
+  if(f.y!=='all')    tags.push({label:'Year: '+f.y,             clear:()=>{document.getElementById('yearSel').value='all';updateMonthFilter();renderDashboard();}});
+  if(f.m!=='all')    tags.push({label:'Month: '+MONTHS[+f.m-1], clear:()=>{document.getElementById('monthSel').value='all';renderDashboard();}});
+  if(f.type!=='all') tags.push({label:f.type==='signup'?'Sign Ups only':'Sign Ins only', clear:()=>{document.getElementById('typeSel').value='all';renderDashboard();}});
+  if(!activePreset&&from) tags.push({label:'From: '+from, clear:()=>{document.getElementById('dateFrom').value='';renderDashboard();}});
+  if(!activePreset&&to)   tags.push({label:'To: '+to,     clear:()=>{document.getElementById('dateTo').value='';renderDashboard();}});
+  if(geoFilter) tags.push({label:(INDIAN_STATES.has(geoFilter)?'State: ':'Country: ')+geoFilter, clear:()=>toggleGeo(geoFilter)});
+  if(admFilter) tags.push({label:'Admission year: '+admFilter, clear:()=>toggleAdm(admFilter)});
   window._tagClears=tags.map(t=>t.clear);
   const c=document.getElementById('activeTags'); c.innerHTML='';
   tags.forEach((t,i)=>{ const el=document.createElement('div'); el.className='filter-tag'; el.innerHTML=`${escapeHtml(t.label)} <button aria-label="Remove filter" onclick="window._tagClears[${i}]()">×</button>`; c.appendChild(el); });
 }
+
+function downloadCsv(){
+  const rows=getFiltered();
+  if(!rows.length){ toast('Nothing to download for these filters.',true); return; }
+  const csv=Papa.unparse(rows.map(r=>r.raw));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));   // BOM → Excel reads UTF-8
+  a.download=`signups-signins_${ymd(new Date())}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast(`Downloaded ${rows.length.toLocaleString()} rows`);
+}
+
 function groupData(rows,view){
   const map={};
   rows.forEach(r=>{
@@ -1181,106 +1336,131 @@ async function loadAndRenderIndiaMap(stateData){
   } catch(e){ console.error(e); area.innerHTML='<div class="map-no-data">Could not load India map.</div>'; }
 }
 
+// The map is built once and then updated in place, so colours morph (CSS fill transition)
+// instead of the whole SVG being thrown away on every filter change.
+let indiaMap=null, firstIndiaPaint=true;
+const INDIA_W=480, INDIA_H=560, SVG_NS='http://www.w3.org/2000/svg';
+
+function buildIndiaMap(container){
+  const proj=d3.geoMercator().fitExtent([[6,6],[INDIA_W-6,INDIA_H-6]],indiaGeoJSON);
+  const path=d3.geoPath().projection(proj);
+  const tip=document.getElementById('mapTooltip');
+  container.innerHTML=`
+    <div class="map-container">
+      <div class="map-stage" id="mapSvgWrapper">
+        <button class="map-reset" id="mapReset" hidden onclick="toggleGeo(geoFilter)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All India</button>
+      </div>
+      <div class="map-legend-panel">
+        <div class="map-legend-title">Events by State</div>
+        <div class="map-color-scale" id="mapScaleBar"></div>
+        <div class="map-scale-labels" id="mapScale"></div>
+        <div class="state-list" id="stateList"></div>
+      </div>
+    </div>`;
+  const svg=document.createElementNS(SVG_NS,'svg');
+  svg.setAttribute('id','indiaMapSvg'); svg.setAttribute('viewBox',`0 0 ${INDIA_W} ${INDIA_H}`);
+  svg.setAttribute('role','img'); svg.setAttribute('aria-label','Map of India showing events by state');
+  if(firstIndiaPaint && !REDUCED_MOTION) svg.classList.add('animate');
+  firstIndiaPaint=false;
+  svg.innerHTML=`<defs><filter id="indiaShadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0F3F66" flood-opacity=".14"/></filter></defs>`;
+  const land=document.createElementNS(SVG_NS,'g'); land.setAttribute('filter','url(#indiaShadow)'); svg.appendChild(land);
+  const labels=document.createElementNS(SVG_NS,'g'); labels.setAttribute('class','lbl'); svg.appendChild(labels);
+
+  const paths=indiaGeoJSON.features.map((feature,idx)=>{
+    const n=feature.properties.name||'', name=normalizeState(n)||n;
+    const el=document.createElementNS(SVG_NS,'path');
+    el.setAttribute('d',path(feature)||''); el.dataset.state=name; el.style.setProperty('--i',idx);
+    el.addEventListener('mousemove',e=>{
+      const c=indiaMap.counts[name]||0;
+      tip.className='map-tooltip'; tip.style.display='block';
+      tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-10)+'px';
+      document.getElementById('ttState').textContent=name;
+      document.getElementById('ttCount').textContent=(c>0?`${c.toLocaleString()} events`:'No data')+(geoFilter===name?' · click to clear':' · click to filter');
+    });
+    el.addEventListener('mouseleave',()=>{ tip.style.display='none'; });
+    el.addEventListener('click',()=>{ tip.style.display='none'; toggleGeo(name); });
+    land.appendChild(el);
+    return { el, name, centroid:path.centroid(feature), area:path.area(feature), bounds:path.bounds(feature) };
+  });
+  document.getElementById('mapSvgWrapper').appendChild(svg);
+
+  // list ⇄ map cross-highlighting (delegated, survives list re-renders)
+  const list=document.getElementById('stateList');
+  const pathsFor=s=>paths.filter(p=>geoMatches(s,p.name)).map(p=>p.el);
+  list.addEventListener('mouseover',e=>{ const r=e.target.closest('.state-row'); if(r) pathsFor(r.dataset.geo).forEach(p=>{ p.classList.add('hl'); p.parentNode.appendChild(p); }); });
+  list.addEventListener('mouseout', e=>{ const r=e.target.closest('.state-row'); if(r) pathsFor(r.dataset.geo).forEach(p=>p.classList.remove('hl')); });
+
+  indiaMap={ svg, paths, labels, counts:{}, view:[0,0,INDIA_W,INDIA_H], anim:0 };
+}
+
 function renderIndiaMap(stateData,container){
+  if(!indiaMap||!container.contains(indiaMap.svg)) buildIndiaMap(container);
+  const m=indiaMap;
   const sorted=Object.entries(stateData).sort((a,b)=>b[1]-a[1]);
   const maxVal=sorted.length?sorted[0][1]:1, minVal=sorted.length?sorted[sorted.length-1][1]:0;
   const RAMP=['#E3F1FA','#9ACFEC','#2C99D6','#1B6FA3','#0F3F66'];
   const colorScale=d3.scaleSequentialSqrt().domain([0,maxVal]).interpolator(d3.interpolateRgbBasis(RAMP));
-  const noDataColor='#EDF1F6';
-
-  function geoSName(f){ const n=f.properties.name||''; return normalizeState(n)||n; }
   const countFor=s=> (MAP_MERGED_UT[s]||[s]).reduce((t,k)=>t+(stateData[k]||0),0);
 
-  const W=480,H=560,NS='http://www.w3.org/2000/svg';
-  const proj=d3.geoMercator().fitExtent([[6,6],[W-6,H-6]],indiaGeoJSON);
-  const path=d3.geoPath().projection(proj);
-  const tip=document.getElementById('mapTooltip');
-  const svg=document.createElementNS(NS,'svg');
-  svg.setAttribute('id','indiaMapSvg'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  svg.setAttribute('role','img'); svg.setAttribute('aria-label','Map of India showing events by state');
-  if(firstIndiaPaint && !REDUCED_MOTION) svg.classList.add('animate');
-  firstIndiaPaint=false;
-
-  // soft drop-shadow under the whole country
-  svg.innerHTML=`<defs><filter id="indiaShadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0F3F66" flood-opacity=".14"/></filter></defs>`;
-  const land=document.createElementNS(NS,'g'); land.setAttribute('filter','url(#indiaShadow)'); svg.appendChild(land);
-  const labels=document.createElementNS(NS,'g'); labels.setAttribute('class','lbl');
-
-  indiaGeoJSON.features.forEach((feature,idx)=>{
-    const sName=geoSName(feature), count=countFor(sName);
-    const pathEl=document.createElementNS(NS,'path');
-    pathEl.setAttribute('d',path(feature)||'');
-    pathEl.setAttribute('fill',count>0?colorScale(count):noDataColor);
-    pathEl.dataset.state=sName;
-    pathEl.style.setProperty('--i',idx);
-    pathEl.addEventListener('mousemove',e=>{
-      tip.className='map-tooltip'; tip.style.display='block';
-      tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-10)+'px';
-      document.getElementById('ttState').textContent=sName;
-      document.getElementById('ttCount').textContent=count>0?`${count.toLocaleString()} events`:'No data';
-    });
-    pathEl.addEventListener('mouseleave',()=>{ tip.style.display='none'; });
-    land.appendChild(pathEl);
-
-    // Labels only where the state is big enough to hold them legibly; tooltips cover the rest
-    const centroid=path.centroid(feature), areaPx=path.area(feature);
-    if(areaPx>260 && centroid&&!isNaN(centroid[0])&&!isNaN(centroid[1])){
-      const words=sName.split(' ');
-      const label=SHORT_LABEL[sName]||(words.length>2?words.slice(0,2).join(' '):sName);
-      const isDark=count>maxVal*0.3;
-      const t1=document.createElementNS(NS,'text');
-      t1.setAttribute('x',centroid[0]); t1.setAttribute('y',centroid[1]-(count>0?3:0));
-      t1.setAttribute('text-anchor','middle'); t1.setAttribute('font-size','6.2'); t1.setAttribute('font-weight','700');
-      t1.setAttribute('font-family','Lexend, sans-serif');
-      t1.setAttribute('fill',isDark?'#FFFFFF':'#0B1424');
-      t1.setAttribute('paint-order','stroke'); t1.setAttribute('stroke',isDark?'rgba(11,20,36,0.3)':'rgba(255,255,255,0.9)');
-      t1.setAttribute('stroke-width','2'); t1.setAttribute('stroke-linejoin','round');
-      t1.textContent=label; labels.appendChild(t1);
-      if(count>0){
-        const t2=document.createElementNS(NS,'text');
-        t2.setAttribute('x',centroid[0]); t2.setAttribute('y',centroid[1]+6);
-        t2.setAttribute('text-anchor','middle'); t2.setAttribute('font-size','5.8'); t2.setAttribute('font-weight','700');
-        t2.setAttribute('font-family','Lexend, sans-serif');
-        t2.setAttribute('fill',isDark?'#E3F1FA':'#C8191E');
-        t2.setAttribute('paint-order','stroke'); t2.setAttribute('stroke',isDark?'rgba(11,20,36,0.3)':'rgba(255,255,255,0.9)');
-        t2.setAttribute('stroke-width','2'); t2.setAttribute('stroke-linejoin','round');
-        t2.textContent=count.toLocaleString(); labels.appendChild(t2);
-      }
+  const selected=geoFilter?m.paths.find(p=>geoMatches(geoFilter,p.name)):null;
+  m.svg.classList.toggle('has-sel',!!selected);
+  m.counts={};
+  let labelSvg='';
+  m.paths.forEach(p=>{
+    const c=countFor(p.name); m.counts[p.name]=c;
+    p.el.setAttribute('fill',c>0?colorScale(c):'#EDF1F6');          // CSS transitions the fill → colour morph
+    const isSel=p===selected; p.el.classList.toggle('sel',isSel);
+    if(isSel) p.el.parentNode.appendChild(p.el);
+    // labels only where the state is big enough (or it's the one we zoomed into)
+    const [cx,cy]=p.centroid;
+    if((p.area>260||isSel) && !isNaN(cx) && !isNaN(cy)){
+      const words=p.name.split(' '), label=SHORT_LABEL[p.name]||(words.length>2?words.slice(0,2).join(' '):p.name);
+      const dark=c>maxVal*0.3, cls=isSel?' class="sel"':'';
+      const halo=dark?'rgba(11,20,36,0.3)':'rgba(255,255,255,0.9)';
+      labelSvg+=`<text${cls} x="${cx}" y="${cy-(c>0?3:0)}" text-anchor="middle" font-size="6.2" font-weight="700" font-family="Lexend, sans-serif" fill="${dark?'#FFFFFF':'#0B1424'}" paint-order="stroke" stroke="${halo}" stroke-width="2" stroke-linejoin="round">${escapeHtml(label)}</text>`;
+      if(c>0) labelSvg+=`<text${cls} x="${cx}" y="${cy+6}" text-anchor="middle" font-size="5.8" font-weight="700" font-family="Lexend, sans-serif" fill="${dark?'#E3F1FA':'#C8191E'}" paint-order="stroke" stroke="${halo}" stroke-width="2" stroke-linejoin="round">${c.toLocaleString()}</text>`;
     }
   });
-  svg.appendChild(labels);
+  m.labels.innerHTML=labelSvg;
 
-  const listItems=sorted.slice(0,36).map(([s,c],i)=>`
-    <div class="state-row" data-state="${escapeHtml(s)}" style="--i:${i}">
+  document.getElementById('mapScaleBar').style.background=`linear-gradient(to right,${RAMP.join(',')})`;
+  document.getElementById('mapScale').innerHTML=`<span>${minVal.toLocaleString()}</span><span>${Math.round(maxVal/2).toLocaleString()}</span><span>${maxVal.toLocaleString()}</span>`;
+  document.getElementById('stateList').innerHTML=sorted.slice(0,36).map(([s,c],i)=>`
+    <div class="state-row${geoFilter&&geoMatches(s,geoFilter)?' sel':''}" data-geo="${escapeHtml(s)}" style="--i:${i}" title="Click to filter">
       <span class="bar" style="width:${(c/maxVal*100).toFixed(1)}%"></span>
       <div class="state-row-left">
         <span class="state-rank">${i+1}</span>
         <span class="state-dot" style="background:${colorScale(c)}"></span>
         <span class="state-name">${escapeHtml(s)}</span>
-      </div><span class="state-count">${c.toLocaleString()}</span></div>`).join('');
+      </div><span class="state-count">${c.toLocaleString()}</span></div>`).join('')||'<div class="map-no-data">No state data</div>';
 
-  container.innerHTML=`
-    <div class="map-container">
-      <div id="mapSvgWrapper"></div>
-      <div class="map-legend-panel">
-        <div class="map-legend-title">Events by State</div>
-        <div class="map-color-scale" style="background:linear-gradient(to right,${RAMP.join(',')})"></div>
-        <div class="map-scale-labels"><span>${minVal.toLocaleString()}</span><span>${Math.round(maxVal/2).toLocaleString()}</span><span>${maxVal.toLocaleString()}</span></div>
-        <div class="state-list">${listItems||'<div class="map-no-data">No state data</div>'}</div>
-      </div>
-    </div>`;
-  document.getElementById('mapSvgWrapper').appendChild(svg);
-
-  // list ⇄ map cross-highlighting
-  container.querySelectorAll('.state-row').forEach(row=>{
-    const target=[...svg.querySelectorAll('path')].filter(p=>{
-      const s=p.dataset.state; return s===row.dataset.state || (MAP_MERGED_UT[s]||[]).includes(row.dataset.state);
-    });
-    row.addEventListener('mouseenter',()=>target.forEach(p=>{ p.classList.add('hl'); p.parentNode.appendChild(p); }));
-    row.addEventListener('mouseleave',()=>target.forEach(p=>p.classList.remove('hl')));
-  });
+  document.getElementById('mapReset').hidden=!selected;
+  zoomIndia(selected);
 }
-let firstIndiaPaint=true;
+
+/** Smoothly animate the SVG viewBox to frame a state (or back to all of India). */
+function zoomIndia(target){
+  const m=indiaMap; let to=[0,0,INDIA_W,INDIA_H];
+  if(target){
+    const [[x0,y0],[x1,y1]]=target.bounds, ar=INDIA_W/INDIA_H;
+    let w=x1-x0, h=y1-y0; const padding=Math.max(w,h)*0.35+12; w+=padding*2; h+=padding*2;
+    if(w/h>ar) h=w/ar; else w=h*ar;
+    if(w<150){ h*=150/w; w=150; }
+    to=[(x0+x1)/2-w/2,(y0+y1)/2-h/2,w,h];
+  }
+  const from=m.view.slice();
+  if(from.every((v,i)=>Math.abs(v-to[i])<0.5)) return;
+  cancelAnimationFrame(m.anim);
+  const lerp=d3.interpolateArray(from,to), dur=REDUCED_MOTION?0:900, t0=performance.now();
+  const step=now=>{
+    const t=dur?Math.min(1,(now-t0)/dur):1;
+    m.view=lerp(d3.easeCubicInOut(t));
+    m.svg.setAttribute('viewBox',m.view.join(' '));
+    if(t<1) m.anim=requestAnimationFrame(step);
+  };
+  m.anim=requestAnimationFrame(step);
+}
 
 // ── WORLD MAP ──
 async function loadAndRenderWorldMap(countryData){
@@ -1380,12 +1560,14 @@ function renderWorldMap(countryData,container){
     pathEl.style.transition='opacity 0.2s';
     if(isTop5) pathEl.setAttribute('filter','url(#glow-soft)');
     if(isTop1) pathEl.setAttribute('filter','url(#glow-strong)');
+    if(dataKey&&geoFilter===dataKey){ pathEl.setAttribute('stroke','#EB2F33'); pathEl.setAttribute('stroke-width','1.6'); }
+    if(dataKey) pathEl.addEventListener('click',()=>{ tip.style.display='none'; toggleGeo(dataKey); });
 
     pathEl.addEventListener('mousemove',e=>{
       tip.className='map-tooltip fmge-tip'; tip.style.display='block';
       tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-10)+'px';
       document.getElementById('ttState').textContent=aliased;
-      document.getElementById('ttCount').textContent=count>0?`${count.toLocaleString()} events`:'No data';
+      document.getElementById('ttCount').textContent=count>0?`${count.toLocaleString()} events · click to filter`:'No data';
     });
     pathEl.addEventListener('mouseenter',()=>{ if(count>0) pathEl.style.opacity='0.7'; });
     pathEl.addEventListener('mouseleave',()=>{ pathEl.style.opacity='1'; tip.style.display='none'; tip.className='map-tooltip'; });
@@ -1476,7 +1658,8 @@ function renderWorldMap(countryData,container){
   }
 
   const listItems=sorted.slice(0,30).map(([c,n],i)=>{
-    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#11233A;border:1px solid rgba(140,203,238,0.14);transition:background 0.2s, transform .2s;animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:${i*25}ms" onmouseenter="this.style.background='#17304D';this.style.transform='translateY(-1px)'" onmouseleave="this.style.background='#11233A';this.style.transform='none'">
+    const sel=geoFilter===c;
+    return `<div data-geo="${escapeHtml(c)}" title="Click to filter" style="cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:${sel?'#3A1418':'#11233A'};border:1px solid ${sel?'#EB2F33':'rgba(140,203,238,0.14)'};transition:background 0.2s, transform .2s;animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:${i*25}ms" onmouseenter="this.style.background='#17304D';this.style.transform='translateY(-1px)'" onmouseleave="this.style.background='#11233A';this.style.transform='none'">
       <span style="font-size:10px;color:#64748B;width:16px;text-align:right;flex-shrink:0;font-weight:600">${i+1}</span>
       <span style="width:28px;height:4px;border-radius:2px;background:${colorScale(n/maxVal)};flex-shrink:0;box-shadow:0 0 6px ${colorScale(n/maxVal)}88"></span>
       <span style="font-size:12px;color:#E8F5FD;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(c)}</span>
@@ -1544,8 +1727,91 @@ function labelPlugin(){
 }
 
 
+// ── MOTION HELPERS ──
+// Cards fade up as they scroll into view; a chart is only created once its card is on screen,
+// so its draw-in animation is actually seen.
+const revealObserver=('IntersectionObserver' in window)?new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(!en.isIntersecting) return;
+    const el=en.target; el.classList.add('in'); revealObserver.unobserve(el);
+    const fn=el._onReveal; el._onReveal=null; if(fn) setTimeout(fn,REDUCED_MOTION?0:180);
+  });
+},{threshold:0.12, rootMargin:'0px 0px -40px 0px'}):null;
+function observeReveals(root){
+  root.querySelectorAll('.reveal:not(.in)').forEach(el=>{ if(revealObserver&&!REDUCED_MOTION) revealObserver.observe(el); else el.classList.add('in'); });
+}
+function onReveal(el,fn){
+  if(!el||el.classList.contains('in')){ fn(); return; }
+  el._onReveal=fn;                       // latest data wins if several renders happen before it's seen
+}
+/** Create the chart (when visible) or morph the existing one to the new data. */
+function upsertChart(key,canvasId,makeConfig,applyUpdate){
+  const ch=chartInstances[key];
+  if(ch&&ch.canvas.isConnected){ applyUpdate(ch); ch.update(); return; }
+  if(ch) destroyChart(key);
+  const canvas=document.getElementById(canvasId);
+  onReveal(canvas.closest('.reveal'),()=>{
+    const c=chartInstances[key];
+    if(c&&c.canvas.isConnected){ applyUpdate(c); c.update(); return; }
+    chartInstances[key]=new Chart(canvas,makeConfig());
+  });
+}
+function bump(el){ if(REDUCED_MOTION) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+function deltaHtml(cur,prev,label){
+  if(prev==null||!prev) return '';
+  const pct=(cur-prev)/prev*100, r=Math.round(pct);
+  const cls=r>0?'up':r<0?'down':'flat', arrow=r>0?'▲':r<0?'▼':'■';
+  return `<span class="delta ${cls}">${arrow} ${Math.abs(r)}%</span><span class="delta-lbl">${escapeHtml(label)}</span>`;
+}
+
+function buildSkeleton(app){
+  app.innerHTML=`
+    <div class="metrics">
+      <div class="metric-card hero reveal" id="mcSU" style="--i:0">
+        <div class="m-label">Sign Ups</div><div class="m-value" id="mvSU">0</div><div class="m-sub" id="msSU"></div><div class="m-delta" id="mdSU"></div>
+      </div>
+      <div class="metric-card red reveal" id="mcSI" style="--i:1">
+        <div class="m-label">Sign Ins</div><div class="m-value" id="mvSI">0</div><div class="m-sub" id="msSI"></div><div class="m-delta" id="mdSI"></div>
+      </div>
+      <div class="metric-card sky reveal" id="mcTot" style="--i:2">
+        <div class="m-label">Total Counts</div><div class="m-value" id="mvTot">0</div><div class="m-sub" id="msTot"></div><div class="m-delta" id="mdTot"></div>
+      </div>
+      <div class="metric-card ink reveal" id="mcAvg" style="--i:3">
+        <div class="m-label" id="mlAvg">Avg</div><div class="m-value" id="mvAvg">0</div><div class="m-sub" id="msAvg"></div><div class="m-delta" id="mdAvg"></div>
+      </div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card full reveal">
+        <div class="chart-header"><div><div class="chart-title">Sign Ups vs Sign Ins — trend over time</div><div class="chart-sub" id="lineSub"></div></div>
+          <div class="legend" id="lineLegend"></div>
+        </div>
+        <div style="position:relative;height:300px"><canvas id="cLine"></canvas></div>
+      </div>
+      <div class="chart-card full reveal">
+        <div class="chart-header">
+          <div><div class="chart-title">Year of Admission — Distribution</div><div class="chart-sub" id="admSub"></div></div>
+        </div>
+        <div style="position:relative;height:280px"><canvas id="cYearAdmission"></canvas></div>
+      </div>
+      <div class="chart-card full reveal" id="geoCard">
+        <div class="chart-header">
+          <div><div class="chart-title">Events by Geography</div><div class="chart-sub" id="geoSub"></div></div>
+        </div>
+        <div class="map-tabs ${activeMapTab==='fmge'?'on-fmge':''}" id="mapTabs" role="tablist">
+          <button id="btnMapIndia" role="tab" class="map-tab ${activeMapTab==='india'?'active-india':''}" onclick="switchMapTab('india')">India</button>
+          <button id="btnMapFmge" role="tab" class="map-tab ${activeMapTab==='fmge'?'active-fmge':''}" onclick="switchMapTab('fmge')">FMGE</button>
+        </div>
+        <div id="mapSvgArea" style="min-height:200px"></div>
+      </div>
+    </div>`;
+  // clicks on any state/country list row (India list or FMGE list) filter the dashboard
+  document.getElementById('mapSvgArea').addEventListener('click',e=>{ const r=e.target.closest('[data-geo]'); if(r) toggleGeo(r.dataset.geo); });
+  observeReveals(app);
+}
+
 function renderDashboard(){
-  updateMonthFilter(); updateActiveTags();
+  updateMonthFilter(); updateActiveTags(); syncPresetUI();
   const filtered=getFiltered();
   const view=document.getElementById('viewSel').value;
   const typeFilter=document.getElementById('typeSel').value;
@@ -1563,108 +1829,118 @@ function renderDashboard(){
   const admLabel = geoLabel;
 
   const app=document.getElementById('appContent');
-  app.className=firstPaint?'intro':'refresh';
-  app.innerHTML=`
-    <div class="metrics">
-      <div class="metric-card hero reveal ${typeFilter==='signin'?'dim':''}" style="--i:0">
-        <div class="m-label">Sign Ups</div>
-        <div class="m-value" id="mvSU">0</div><div class="m-sub">${ratio}% of total</div>
-      </div>
-      <div class="metric-card red reveal ${typeFilter==='signup'?'dim':''}" style="--i:1">
-        <div class="m-label">Sign Ins</div>
-        <div class="m-value" id="mvSI">0</div><div class="m-sub">${100-ratio}% of total</div>
-      </div>
-      <div class="metric-card sky reveal" style="--i:2">
-        <div class="m-label">Total Counts</div>
-        <div class="m-value" id="mvTot">0</div><div class="m-sub">${periods} ${pLabel}s</div>
-      </div>
-      <div class="metric-card ink reveal" style="--i:3">
-        <div class="m-label">Avg / ${pLabel.charAt(0).toUpperCase()+pLabel.slice(1)}</div>
-        <div class="m-value" id="mvAvg">0</div><div class="m-sub">events per ${pLabel}</div>
-      </div>
-    </div>
-    <div class="charts-grid">
-      <div class="chart-card full reveal" style="--i:4">
-        <div class="chart-header"><div><div class="chart-title">Sign Ups vs Sign Ins — trend over time</div><div class="chart-sub">${view.charAt(0).toUpperCase()+view.slice(1)} view · smooth line</div></div>
-          <div class="legend">
-            ${showSignup?`<div class="legend-item"><div class="legend-sq" style="background:${SIGNUP_C}"></div>Sign Ups</div>`:''}
-            ${showSignin?`<div class="legend-item"><div class="legend-sq" style="background:${SIGNIN_C}"></div>Sign Ins</div>`:''}
-          </div>
-        </div>
-        <div style="position:relative;height:300px"><canvas id="cLine"></canvas></div>
-      </div>
-      <div class="chart-card full reveal" style="--i:5">
-        <div class="chart-header">
-          <div><div class="chart-title">Year of Admission — Distribution</div>
-          <div class="chart-sub">${admLabel} · Breakdown by admission year</div></div>
-        </div>
-        <div style="position:relative;height:280px"><canvas id="cYearAdmission"></canvas></div>
-      </div>
-      <div class="chart-card full reveal" style="--i:6">
-        <div class="chart-header">
-          <div><div class="chart-title">Events by Geography</div>
-          <div class="chart-sub">${geoLabel} · Jan 2025 onwards · Hover to see counts</div></div>
-        </div>
-        <div class="map-tabs ${activeMapTab==='fmge'?'on-fmge':''}" id="mapTabs" role="tablist">
-          <button id="btnMapIndia" role="tab" class="map-tab ${activeMapTab==='india'?'active-india':''}" onclick="switchMapTab('india')">India</button>
-          <button id="btnMapFmge" role="tab" class="map-tab ${activeMapTab==='fmge'?'active-fmge':''}" onclick="switchMapTab('fmge')">FMGE</button>
-        </div>
-        <div id="mapSvgArea" style="min-height:200px"></div>
-      </div>
-    </div>`;
+  if(!document.getElementById('mcSU')) buildSkeleton(app);
+  const $=id=>document.getElementById(id);
 
-  countUp(document.getElementById('mvSU'),'su',totalSU);
-  countUp(document.getElementById('mvSI'),'si',totalSI);
-  countUp(document.getElementById('mvTot'),'tot',total);
-  countUp(document.getElementById('mvAvg'),'avg',avg);
+  // ── metric cards: count up, pulse when the number changes, ▲/▼ vs the previous period
+  const win=comparisonWindow();
+  let prev=null;
+  if(win){
+    const pr=getFiltered({window:win}), g=groupData(pr,view);
+    const pSU=g.signups.reduce((a,b)=>a+b,0), pSI=g.signins.reduce((a,b)=>a+b,0);
+    prev={su:pSU, si:pSI, tot:pSU+pSI, avg:g.count?Math.round((pSU+pSI)/g.count):0};
+  }
+  [['SU','su',totalSU],['SI','si',totalSI],['Tot','tot',total],['Avg','avg',avg]].forEach(([id,key,val])=>{
+    if(prevMetrics[key]!==undefined && prevMetrics[key]!==val) bump($('mc'+id));
+    countUp($('mv'+id),key,val);
+    $('md'+id).innerHTML=prev?deltaHtml(val,prev[key],win.label):'';
+  });
+  $('msSU').textContent=`${ratio}% of total`;
+  $('msSI').textContent=`${100-ratio}% of total`;
+  $('msTot').textContent=`${periods} ${pLabel}s`;
+  $('mlAvg').textContent=`Avg / ${pLabel.charAt(0).toUpperCase()+pLabel.slice(1)}`;
+  $('msAvg').textContent=`events per ${pLabel}`;
+  $('mcSU').classList.toggle('dim',typeFilter==='signin');
+  $('mcSI').classList.toggle('dim',typeFilter==='signup');
+  $('lineSub').textContent=`${view.charAt(0).toUpperCase()+view.slice(1)} view · smooth line`;
+  $('lineLegend').innerHTML=(showSignup?`<div class="legend-item"><div class="legend-sq" style="background:${SIGNUP_C}"></div>Sign Ups</div>`:'')
+                           +(showSignin?`<div class="legend-item"><div class="legend-sq" style="background:${SIGNIN_C}"></div>Sign Ins</div>`:'');
+  $('admSub').textContent=`${admLabel} · Breakdown by admission year · Click a bar to filter`;
+  $('geoSub').textContent=`${geoLabel} · Jan 2025 onwards · Click a state or country to filter`;
 
-  // Line chart
+  // ── trend line: morphs between filters instead of redrawing
   const pointR=labels.length>40?2:labels.length>20?3:4;
-  const tX={color:TICK,font:{size:11},maxRotation:45,autoSkip:true,maxTicksLimit:Math.min(labels.length,16)};
-  const tY={color:TICK,font:{size:11}};
-  const lineDS=[];
-  if(showSignup) lineDS.push({label:'Sign Ups',data:signups,borderColor:SIGNUP_C,backgroundColor:areaGradient(SIGNUP_C,.22,0),borderWidth:2.5,tension:0.45,fill:true,pointBackgroundColor:'#FFFFFF',pointBorderColor:SIGNUP_C,pointBorderWidth:2,pointRadius:pointR,pointHoverRadius:7,pointHoverBackgroundColor:SIGNUP_C});
-  if(showSignin) lineDS.push({label:'Sign Ins',data:signins,borderColor:SIGNIN_C,labelColor:'#C8191E',backgroundColor:areaGradient(SIGNIN_C,.28,0),borderWidth:2.5,tension:0.45,fill:true,pointBackgroundColor:'#FFFFFF',pointBorderColor:SIGNIN_C,pointBorderWidth:2,pointRadius:pointR,pointHoverRadius:7,pointHoverBackgroundColor:SIGNIN_C});
-  destroyChart('line');
-  chartInstances['line']=new Chart(document.getElementById('cLine'),{
-    type:'line',plugins:[labelPlugin()],data:{labels,datasets:lineDS},
+  const lineDS=()=>[
+    {label:'Sign Ups',data:signups,hidden:!showSignup,borderColor:SIGNUP_C,backgroundColor:areaGradient(SIGNUP_C,.22,0),borderWidth:2.5,tension:0.45,fill:true,pointBackgroundColor:'#FFFFFF',pointBorderColor:SIGNUP_C,pointBorderWidth:2,pointRadius:pointR,pointHoverRadius:7,pointHoverBackgroundColor:SIGNUP_C},
+    {label:'Sign Ins',data:signins,hidden:!showSignin,borderColor:SIGNIN_C,labelColor:'#C8191E',backgroundColor:areaGradient(SIGNIN_C,.28,0),borderWidth:2.5,tension:0.45,fill:true,pointBackgroundColor:'#FFFFFF',pointBorderColor:SIGNIN_C,pointBorderWidth:2,pointRadius:pointR,pointHoverRadius:7,pointHoverBackgroundColor:SIGNIN_C}];
+  upsertChart('line','cLine',()=>({
+    type:'line',plugins:[labelPlugin()],data:{labels,datasets:lineDS()},
     options:{responsive:true,maintainAspectRatio:false,
       interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
-      scales:{x:{grid:{display:false},border:{color:'rgba(15,23,42,.12)'},ticks:tX},y:{grid:{color:GRID},border:{display:false},ticks:tY,beginAtZero:true}}}
+      scales:{x:{grid:{display:false},border:{color:'rgba(15,23,42,.12)'},ticks:{color:TICK,font:{size:11},maxRotation:45,autoSkip:true,maxTicksLimit:16}},y:{grid:{color:GRID},border:{display:false},ticks:{color:TICK,font:{size:11}},beginAtZero:true}}}
+  }),ch=>{
+    ch.data.labels=labels;
+    const fresh=lineDS();
+    ch.data.datasets.forEach((ds,i)=>{ ds.data=fresh[i].data; ds.hidden=fresh[i].hidden; ds.pointRadius=pointR; });
   });
 
-  // Year of admission — sky-blue scale; the busiest year is called out in scarlet
-  const yadData=getYearAdmissionData(filtered);
+  // ── year of admission (ignores its own filter so the other years stay clickable)
+  const yadData=getYearAdmissionData(getFiltered({ignoreAdm:true}));
   const n=Math.max(yadData.labels.length,2);
   const yRamp=d3.interpolateRgbBasis(['#0F4C75','#1E7FB8','#2C99D6','#5AB4E5','#8CCBEE']);
   const yMax=Math.max(0,...yadData.data);
-  const yC=yadData.labels.map((l,i)=> l==='Unknown' ? 'rgba(100,116,139,0.35)' : yadData.data[i]===yMax ? 'rgba(235,47,51,0.92)' : d3.color(yRamp(i/(n-1))).copy({opacity:.9}).formatRgb());
-  const yB=yC.map(c=>d3.color(c).darker(.4).copy({opacity:1}).formatRgb());
-  destroyChart('yearAdmission');
-  chartInstances['yearAdmission']=new Chart(document.getElementById('cYearAdmission'),{
+  const yC=yadData.labels.map((l,i)=>{
+    const base= l==='Unknown' ? 'rgba(100,116,139,0.35)' : yadData.data[i]===yMax ? 'rgba(235,47,51,0.92)' : d3.color(yRamp(i/(n-1))).copy({opacity:.9}).formatRgb();
+    return admFilter&&l!==admFilter ? d3.color(base).copy({opacity:.18}).formatRgb() : base;
+  });
+  const yB=yC.map(c=>d3.color(c).darker(.4).formatRgb());
+  upsertChart('yearAdmission','cYearAdmission',()=>({
     type:'bar',plugins:[labelPlugin()],
     data:{labels:yadData.labels,datasets:[{label:'Events',data:yadData.data,backgroundColor:yC,borderColor:yB,labelColor:'#0B1424',borderWidth:1.5,borderRadius:8,borderSkipped:false,hoverBackgroundColor:yB,maxBarThickness:64}]},
     options:{responsive:true,maintainAspectRatio:false,
       animation:{duration:REDUCED_MOTION?0:1000,easing:'easeOutQuart',delay:c=>!REDUCED_MOTION&&c.type==='data'&&c.mode==='default'?c.dataIndex*60:0},
-      plugins:{legend:{display:false},tooltip:{}},
+      onClick:(e,els,chart)=>{ if(els.length) toggleAdm(chart.data.labels[els[0].index]); },
+      onHover:(e,els)=>{ e.native.target.style.cursor=els.length?'pointer':'default'; },
+      plugins:{legend:{display:false},tooltip:{callbacks:{footer:items=>items.length&&items[0].label===admFilter?'Click to clear':'Click to filter'}}},
       scales:{x:{grid:{display:false},border:{color:'rgba(15,23,42,.12)'},ticks:{color:TICK,font:{size:11},maxRotation:45,autoSkip:false}},y:{grid:{color:GRID},border:{display:false},ticks:{color:TICK,font:{size:11}},beginAtZero:true}}}
+  }),ch=>{
+    const ds=ch.data.datasets[0];
+    ch.data.labels=yadData.labels; ds.data=yadData.data; ds.backgroundColor=yC; ds.borderColor=yB; ds.hoverBackgroundColor=yB;
   });
 
-  // map uses all filtered rows
-  lastMapRows=filtered;
-  if(activeMapTab==='india') loadAndRenderIndiaMap(getIndiaStateData(lastMapRows));
-  else                       loadAndRenderWorldMap(getFmgeCountryData(lastMapRows));
+  // ── map (ignores the geography filter so other states stay clickable)
+  lastMapRows=getFiltered({ignoreGeo:true});
+  onReveal($('geoCard'),()=>{
+    if(activeMapTab==='india') loadAndRenderIndiaMap(getIndiaStateData(lastMapRows));
+    else                       loadAndRenderWorldMap(getFmgeCountryData(lastMapRows));
+  });
   firstPaint=false;
 }
 
+// ── GLOBAL MOTION: click ripple, scroll progress, compact header, back-to-top ──
+const RIPPLE_SEL='.btn,.nav-btn,.chip,.map-tab,.quick-btn,.btn-clear,.btn-logout,.btn-google,.state-row,.to-top';
+document.addEventListener('pointerdown',e=>{
+  if(REDUCED_MOTION) return;
+  const host=e.target.closest(RIPPLE_SEL); if(!host) return;
+  const r=host.getBoundingClientRect(), size=Math.max(r.width,r.height)*2.2, s=document.createElement('span');
+  s.className='ripple'; s.style.width=s.style.height=size+'px';
+  s.style.left=(e.clientX-r.left-size/2)+'px'; s.style.top=(e.clientY-r.top-size/2)+'px';
+  host.appendChild(s); s.addEventListener('animationend',()=>s.remove());
+});
+let scrollTick=false;
+window.addEventListener('scroll',()=>{
+  if(scrollTick) return; scrollTick=true;
+  requestAnimationFrame(()=>{
+    scrollTick=false;
+    const max=document.documentElement.scrollHeight-innerHeight, y=scrollY;
+    const bar=document.getElementById('scrollProgress'); if(bar) bar.style.transform=`scaleX(${max>0?Math.min(1,y/max):0})`;
+    document.querySelector('header')?.classList.toggle('scrolled',y>8);
+    document.getElementById('toTop')?.classList.toggle('show',y>600);
+  });
+},{passive:true});
+
 function attachListeners(){
-  document.getElementById('yearSel').addEventListener('change',()=>{updateMonthFilter();renderDashboard();});
-  document.getElementById('monthSel').addEventListener('change',renderDashboard);
+  const manual=()=>{ activePreset=null; };              // typing dates / picking year → custom range
+  document.getElementById('yearSel').addEventListener('change',()=>{manual();updateMonthFilter();renderDashboard();});
+  document.getElementById('monthSel').addEventListener('change',()=>{manual();renderDashboard();});
   document.getElementById('typeSel').addEventListener('change',renderDashboard);
   document.getElementById('viewSel').addEventListener('change',renderDashboard);
-  document.getElementById('dateFrom').addEventListener('change',renderDashboard);
-  document.getElementById('dateTo').addEventListener('change',renderDashboard);
+  document.getElementById('dateFrom').addEventListener('change',()=>{manual();renderDashboard();});
+  document.getElementById('dateTo').addEventListener('change',()=>{manual();renderDashboard();});
+  document.getElementById('quickRange').addEventListener('click',e=>{ const b=e.target.closest('.quick-btn'); if(b) setPreset(b.dataset.preset); });
+  document.getElementById('btnDownload').addEventListener('click',downloadCsv);
+  window.addEventListener('resize',()=>syncPresetUI());
 }
 </script>
 </body>
