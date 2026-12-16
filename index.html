@@ -616,18 +616,20 @@ async function initAuth() {
     document.getElementById('userEmail').textContent=email;
     document.getElementById('mainNav').hidden=!isAdmin();
     if(!listenersAttached){ attachListeners(); listenersAttached=true; }
-    if(rolesReady) sb.rpc('record_visit');                       // visit + profile for the admin view (fire-and-forget)
+    // NB: supabase-js only sends a query once it is awaited/then'd — so always attach .then()
+    const visited = rolesReady ? sb.rpc('record_visit').then(logRpc('record_visit')) : Promise.resolve();
     switchView(isAdmin() && sessionStorage.getItem('if_view')==='admin' ? 'admin' : 'dashboard');
     fetchData();
-    if(isAdmin()) loadAdmin(true);
+    if(isAdmin()) visited.then(()=>loadAdmin(true));              // load after our own visit is saved
     clearInterval(refreshTimer);
     refreshTimer=setInterval(()=>{
       fetchData();
-      if(rolesReady) sb.rpc('heartbeat');                         // powers "Online now"
-      if(isAdmin()) loadAdmin(true);
+      const beat = rolesReady ? sb.rpc('heartbeat').then(logRpc('heartbeat')) : Promise.resolve();   // powers "Online now"
+      if(isAdmin()) beat.then(()=>loadAdmin(true));
     },60000);
   } else { await requestAccess(user); showPage('pending'); }
 }
+function logRpc(name){ return ({error})=>{ if(error) console.warn(name+' failed:',error.message); }; }
 function resetSessionUI(){
   clearInterval(refreshTimer); refreshTimer=null;
   currentRole='viewer'; currentEmail=''; rolesReady=false;
